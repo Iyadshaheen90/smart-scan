@@ -37,7 +37,9 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
       Gmail to contacts, checks Spam, and chooses a password. Run `invite --all` again the next day: everyone should
       be "skipped: already has a password". Anyone left: the owner uses Reset Password on Dec 1 (database).
 - [ ] A dry run any evening: `export` (owner, in Terminal) then `check`. It must end with "reads the same as the sheets".
-- [ ] Test the rollback once on a test phone or browser: `BACKEND` back to 'sheets' in a local copy opens Sheets sign-in.
+- [x] Test the rollback once on a test phone or browser: `BACKEND` back to 'sheets' in a local copy opens Sheets sign-in.
+      Done 2026-11-27 as `node test/browser/rollback.js` (passes; fails when the config isn't switched back). Note: saved
+      page answers are kept per username, so Home may show the database's numbers dimmed for a moment before Sheets answers.
 
 ## The night of Nov 30 (after the store closes; owner present)
 

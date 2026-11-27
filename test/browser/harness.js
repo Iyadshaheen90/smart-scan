@@ -20,6 +20,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // (default: accept). setHandle swaps in a different handle for later requests.
 // For the database backend (test/browser/db-sign-in.js): configJs is served instead of config.js, signedIn: false
 // starts signed out, and intercept(req) may answer any other request itself (returns true when it did).
+// setConfig(js) serves a different config.js from the next page load (null: the real one), e.g. a rollback test.
 async function openApp({ role = 'owner', username = role === 'owner' ? 'o' : 'e', permissions, handle, onDialog, configJs,
   signedIn = true, intercept, splash = false }) {
   const server = http.createServer((req, res) => {
@@ -65,7 +66,7 @@ async function openApp({ role = 'owner', username = role === 'owner' ? 'o' : 'e'
     localStorage.setItem('smartScanSession', JSON.stringify(session));
   }, { token: 't', username, role, permissions, expiresAt: '2099-01-01' });
 
-  return { page, base, setHandle: (h) => { handle = h; }, close: async () => { await browser.close(); server.close(); } };
+  return { page, base, setHandle: (h) => { handle = h; }, setConfig: (c) => { configJs = c; }, close: async () => { await browser.close(); server.close(); } };
 }
 
 // The real backend (src/apps-script) on an in-memory spreadsheet, for tests that should run the
