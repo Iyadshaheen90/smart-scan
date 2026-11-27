@@ -98,6 +98,11 @@ async function compareOnDev(rows, sheets, now) {
       const expected = adjust(noSheets(plain(actions[action].run(req, user))));
       const r = await http('POST', `/rest/v1/rpc/${snake(action)}`, { key: anon, token: tokens[person.username], body: { p_store: store, req } });
       assert.ok(r.status < 300, `${action}: ${JSON.stringify(r.data)}`);
+      // The plan (subscriptions, migration 0033) is only on the database: Sheets has none (as in test/parity/harness.js).
+      if (r.data && typeof r.data === 'object' && 'subscription' in r.data) {
+        assert.equal(r.data.subscription.access, 'pro', 'the check store is comp (Pro)');
+        delete r.data.subscription;
+      }
       assert.deepEqual(adjust(noSheets(r.data)), expected, `${person.username} ${action} ${JSON.stringify(req)}`);
       checked += 1;
     };

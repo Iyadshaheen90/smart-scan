@@ -38,7 +38,9 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
       `node scripts/import-sheets.js invite --all` (owner types `send`). Each employee adds the store's
       Gmail to contacts, checks Spam, and chooses a password. Run `invite --all` again the next day: everyone should
       be "skipped: already has a password". Anyone left: the owner uses Reset Password on Dec 1 (database).
-- [ ] A dry run any evening: `export` (owner, in Terminal) then `check`. It must end with "reads the same as the sheets".
+- [x] A dry run any evening: `export` (owner, in Terminal) then `check`. It must end with "reads the same as the sheets".
+      Done 2026-11-27: 26 reads the same. It first failed on `subscription` (0033 is on dev, where `check` runs; Sheets has
+      none); import-compare.js now drops it like test/parity does, else `prod` would have stopped on Nov 30.
 - [x] Test the rollback once on a test phone or browser: `BACKEND` back to 'sheets' in a local copy opens Sheets sign-in.
       Done 2026-11-27 as `node test/browser/rollback.js` (passes; fails when the config isn't switched back). Note: saved
       page answers are kept per username, so Home may show the database's numbers dimmed for a moment before Sheets answers.
