@@ -110,7 +110,8 @@ npx @google/clasp update-deployment AKfycbynoVRwuSj_n5VLMy4R3ZtfaPY4PMIzV0yrjCW-
 git push origin main                      # publishes the pages (GitHub Pages, ~1 min)
 ```
 After any migration: `node scripts/db-audit.js` (dev; `--prod` for the live one) must print "Nothing out of place".
-Supabase: this folder stays linked to the **dev** project; every **prod** command names `--project-ref` (see
+Dev (Free) is kept from pausing by `.github/workflows/dev-keep-awake.yml` (daily); this Mac's GitHub token can't push
+workflow files, so the owner edits them on github.com. Supabase: this folder stays linked to the **dev** project; every **prod** command names `--project-ref` (see
 docs/supabase.md), and prod changes need the owner's OK like any live deploy.
 Deploy the backend before the pages when a page needs a new action. Pages: bump `CACHE` in sw.js +
 `node test/sw-version.js --update` before every pages push. After deploying, `curl -sL "$URL"` should return
