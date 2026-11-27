@@ -26,11 +26,13 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
 
 ## Before Nov 30
 
-- [ ] Decide on the fixes in `docs/db-review-2026-11.md` (finding 1 is money; finding 2 starts to matter on Dec 1).
+- [x] Decide on the fixes in `docs/db-review-2026-11.md` (finding 1 is money; finding 2 starts to matter on Dec 1).
+      Findings 1-2 fixed in 0027, finding 3 in 0028, both on prod (checked 2026-11-27: prod has 1-32). The smaller notes
+      stay open; none matters for Dec 1.
 - [x] Sheets "moved" lock (backend @42 + pages sw v68) and migration 0027 (dev + prod) deployed 2026-11-12.
 - [x] Owner ran `node scripts/db-audit.js --prod` 2026-11-12: 27 migrations, 1 real store, "Nothing out of place".
       Run it again after any new migration on prod.
-- [ ] Prod matches dev: same migrations (**except 0033 subscriptions step 1: prod only after the cutover settles; push prod migrations by name, not a blanket `db push`, until then**), `members` + `support` + `signin` functions deployed, the 3 function secrets and the
+- [x] Prod matches dev (checked 2026-11-27: migrations 1-32, 0033 dev only; members, support, signin same code hashes; same 4 secrets): same migrations (**except 0033 subscriptions step 1: prod only after the cutover settles; push prod migrations by name, not a blanket `db push`, until then**), `members` + `support` + `signin` functions deployed, the 3 function secrets and the
       status-link secret set, auth settings pushed (`docs/supabase.md`).
 - [ ] Nov 27–29 (needs pages sw v70 or newer, so opening the invite doesn't move a phone to the database):
       `node scripts/import-sheets.js invite --all` (owner types `send`). Each employee adds the store's
@@ -53,7 +55,7 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
 6. [ ] Owner's OK, then: `BACKEND = 'supabase'` in `src/config.js`, bump `CACHE` in `sw.js`,
        `node test/sw-version.js --update`, run the page tests that cover sign-in, `git push origin main`.
 7. [ ] Wait for the new version (`curl` the live `sw.js`: the new `CACHE`).
-8. [ ] Owner's phone: open the app twice (the 2nd open has the new version), sign in with email. Check: Home totals
+8. [ ] Owner's phone: open the app twice (the 2nd open has the new version), sign in with email or username (a new phone also asks for the Store ID). Check: Home totals
        and Months for September, October and November equal the sheets; Slots shows every live pack with the right
        top ticket; Back Stock counts are right; Manage Employees lists everyone.
 9. [ ] **Go / no-go.** Anything wrong: set `BACKEND = 'sheets'`, bump `CACHE`, push, `node scripts/import-sheets.js unlock`. Nothing was
@@ -63,7 +65,7 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
 
 ## Dec 1
 
-- [ ] First employee of the day opens the app twice and signs in with email + the password they chose.
+- [ ] First employee of the day opens the app twice and signs in with their email or username + the password they chose (a new phone also asks for the Store ID; the owner finds it in More → Store Info).
 - [ ] After the first shift close and that night's Close Day, the owner checks the numbers against the lottery
       terminal as usual.
 - [ ] Start the one-time "scan the back" when convenient, so back stock gets pack numbers.

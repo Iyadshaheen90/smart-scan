@@ -28,7 +28,7 @@ or before the next review. The cutover steps are in `docs/cutover.md`.
 ## Findings
 
 Each was reproduced on a dev test store. Findings 1 and 2 are fixed in migration 0027 + `Close.js` (2026-11-12; see
-`docs/supabase.md` for whether it is deployed); finding 3 and the smaller notes are open.
+`docs/supabase.md` for whether it is deployed); finding 3 in 0028; all three are on prod (checked 2026-11-27). The smaller notes are open.
 
 ### 1. Reopening a close loses the sales of a pack that ended after it (both backends, money)
 
