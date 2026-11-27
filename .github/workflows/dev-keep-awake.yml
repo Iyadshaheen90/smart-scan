@@ -1,1 +1,29 @@
+# Keeps the free dev project (smart-scan-dev) from pausing: Supabase pauses a Free project after 7 days with little
+# database use. Once a day this calls a database function as a signed-out visitor. The database answers "permission
+# denied" (42501), which means the call reached Postgres, and that counts as use. Nothing is read or changed.
+# A failed run (GitHub emails the owner) means dev is paused or the key changed: restore it from the Supabase dashboard.
+# Prod is on a paid plan and never pauses, so it is not touched here.
+name: Keep dev awake
 
+on:
+  schedule:
+    - cron: '17 15 * * *'   # every day, 7:17 am Pacific (15:17 UTC)
+  workflow_dispatch: {}      # Run workflow button, to try it by hand
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the dev database
+        env:
+          KEY: ${{ secrets.DEV_ANON_KEY }}
+        run: |
+          out=$(curl -s --max-time 60 -X POST \
+            "https://kqoenvgcbypnehmjefjx.supabase.co/rest/v1/rpc/my_stores" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "$out"
+          echo "$out" | grep -q '"42501"' || { echo "Dev did not answer from the database (paused?)"; exit 1; }
