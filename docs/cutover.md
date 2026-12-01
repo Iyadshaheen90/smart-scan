@@ -62,12 +62,12 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
        top ticket; Back Stock counts are right; Manage Employees lists everyone.
 9. [x] **Go / no-go.** Anything wrong: set `BACKEND = 'sheets'`, bump `CACHE`, push, `node scripts/import-sheets.js unlock`. Nothing was
        saved on the database yet, so nothing is lost.
-10. [ ] More → Retailer Number: enter it if it's empty (the import can't read the Sheets copy). More → Store Info:
+10. [x] (done 2026-12-01) More → Retailer Number: enter it if it's empty (the import can't read the Sheets copy). More → Store Info:
         address and phone.
 
 ## Dec 1
 
-- [ ] First employee of the day opens the app twice and signs in with their email or username + the password they chose (a new phone also asks for the Store ID; the owner finds it in More → Store Info).
+- [x] (done 2026-12-01; sam reset the password first) First employee of the day opens the app twice and signs in with their email or username + the password they chose (a new phone also asks for the Store ID; the owner finds it in More → Store Info).
 - [ ] After the first shift close and that night's Close Day, the owner checks the numbers against the lottery
       terminal as usual.
 - [ ] Start the one-time "scan the back" when convenient, so back stock gets pack numbers.
