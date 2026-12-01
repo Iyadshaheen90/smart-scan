@@ -34,7 +34,7 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
       Run it again after any new migration on prod.
 - [x] Prod matches dev (checked 2026-11-27: migrations 1-32, 0033 dev only; members, support, signin same code hashes; same 4 secrets): same migrations (**except 0033 subscriptions step 1: prod only after the cutover settles; push prod migrations by name, not a blanket `db push`, until then**), `members` + `support` + `signin` functions deployed, the 3 function secrets and the
       status-link secret set, auth settings pushed (`docs/supabase.md`).
-- [ ] Nov 27–29 (needs pages sw v70 or newer, so opening the invite doesn't move a phone to the database):
+- [x] Nov 27–29 (done; sam has no password → Reset Password on Dec 1) (needs pages sw v70 or newer, so opening the invite doesn't move a phone to the database):
       `node scripts/import-sheets.js invite --all` (owner types `send`). Each employee adds the store's
       Gmail to contacts, checks Spam, and chooses a password. Run `invite --all` again the next day: everyone should
       be "skipped: already has a password". Anyone left: the owner uses Reset Password on Dec 1 (database).
@@ -45,22 +45,22 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
       Done 2026-11-27 as `node test/browser/rollback.js` (passes; fails when the config isn't switched back). Note: saved
       page answers are kept per username, so Home may show the database's numbers dimmed for a moment before Sheets answers.
 
-## The night of Nov 30 (after the store closes; owner present)
+## The night of Nov 30 (after the store closes; owner present) — DONE 2026-11-30: export 23:18, locked, prod matched, v84 `af8e0a5` live 23:40, owner said go
 
-1. [ ] Close Day for Nov 30 on Sheets as usual. On Home, check it shows closed and **no close is waiting to be sent**
+1. [x] Close Day for Nov 30 on Sheets as usual. On Home, check it shows closed and **no close is waiting to be sent**
        on any phone (the owner's and each employee's who worked that day).
-2. [ ] Nobody uses the app from here until step 10.
-3. [ ] Owner, in Terminal: `node scripts/import-sheets.js export`.
-4. [ ] Owner, in Terminal: `node scripts/import-sheets.js lock` ("The Sheets backend is LOCKED").
-5. [ ] `node scripts/import-sheets.js prod` (runs the check first; the owner types the store name to clear the practice
+2. [x] Nobody uses the app from here until step 10.
+3. [x] Owner, in Terminal: `node scripts/import-sheets.js export`.
+4. [x] Owner, in Terminal: `node scripts/import-sheets.js lock` ("The Sheets backend is LOCKED").
+5. [x] `node scripts/import-sheets.js prod` (runs the check first; the owner types the store name to clear the practice
        data, and confirms the newest close is 2026-11-30). It must end with "Everything matches the check".
-6. [ ] Owner's OK, then: `BACKEND = 'supabase'` in `src/config.js`, bump `CACHE` in `sw.js`,
+6. [x] Owner's OK, then: `BACKEND = 'supabase'` in `src/config.js`, bump `CACHE` in `sw.js`,
        `node test/sw-version.js --update`, run the page tests that cover sign-in, `git push origin main`.
-7. [ ] Wait for the new version (`curl` the live `sw.js`: the new `CACHE`).
-8. [ ] Owner's phone: open the app twice (the 2nd open has the new version), sign in with email or username (a new phone also asks for the Store ID). Check: Home totals
+7. [x] Wait for the new version (`curl` the live `sw.js`: the new `CACHE`).
+8. [x] Owner's phone: open the app twice (the 2nd open has the new version), sign in with email or username (a new phone also asks for the Store ID). Check: Home totals
        and Months for September, October and November equal the sheets; Slots shows every live pack with the right
        top ticket; Back Stock counts are right; Manage Employees lists everyone.
-9. [ ] **Go / no-go.** Anything wrong: set `BACKEND = 'sheets'`, bump `CACHE`, push, `node scripts/import-sheets.js unlock`. Nothing was
+9. [x] **Go / no-go.** Anything wrong: set `BACKEND = 'sheets'`, bump `CACHE`, push, `node scripts/import-sheets.js unlock`. Nothing was
        saved on the database yet, so nothing is lost.
 10. [ ] More → Retailer Number: enter it if it's empty (the import can't read the Sheets copy). More → Store Info:
         address and phone.
