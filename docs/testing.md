@@ -86,8 +86,8 @@ Browser tests (`test/browser/harness.js`) serve `src/` locally, open pages in he
 and answer backend calls with a fake (`openApp({ role, handle })`) or with the real `src/apps-script` code on an
 in-memory spreadsheet (`backendInVm`). They never touch the live backend. `config.js` is served with `BACKEND` pinned
 to `'sheets'` (`SHEETS_CONFIG`), whatever the live app has (the database since 2026-11-30); a test that needs the
-database passes `configJs` (`DB_CONFIG`, or its own). Known failure (2026-12-01, any backend): setup-wizard line 224,
-What to Do First's Done doesn't hide the card. Deploy the backend before the pages when a
+database passes `configJs` (`DB_CONFIG`, or its own). A page's own background call to a Pro-only action passes
+`api(action, params, { quiet: true })` so a store without Pro gets no Upgrade pop-up (fixed 2026-12-01, `f36e623`). Deploy the backend before the pages when a
 page needs a new action. Pages: bump `CACHE` in sw.js + `node test/sw-version.js --update` before every pages push. After deploying, `curl -sL "$URL"` should return `{"ok":true,...,"slots":48}`, and an
 unknown-but-registered action should answer `unauthorized` (not `unknown_action`).
 
