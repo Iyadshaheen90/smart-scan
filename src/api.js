@@ -160,8 +160,9 @@ async function loadSaved(name, request, show) {
 }
 
 // Sent as text/plain so the browser doesn't need a CORS preflight, which Apps Script can't answer.
-async function api(action, params = {}) {
-  if (USE_DATABASE) return dbApi(action, params);
+// opts.quiet: a check the page makes on its own (not a tap), so a Pro-only or ended-plan refusal shows no pop-up.
+async function api(action, params = {}, opts = {}) {
+  if (USE_DATABASE) return dbApi(action, params, opts);
   const session = getSession();
   let body;
   try {
@@ -596,7 +597,7 @@ const DB_ACTIONS = {
   claimOwner: async () => { throw new ApiError('bad_request', 'With the database, a store and its owner are set up by Smart Scan.'); },
 };
 
-async function dbApi(action, params) {
+async function dbApi(action, params, opts = {}) {
   try {
     if (DB_ACTIONS[action]) return await DB_ACTIONS[action](params);
     const session = getSession();
@@ -619,7 +620,7 @@ async function dbApi(action, params) {
     }
     // Pro only, or the plan ended (subscriptions): one pop-up says why and what to do, so the page's own message
     // stays empty (an empty .message doesn't show).
-    if (PLAN_CODES.includes(err.code) && typeof showPlanPopup === 'function') {
+    if (PLAN_CODES.includes(err.code) && !opts.quiet && typeof showPlanPopup === 'function') {
       showPlanPopup(err.code, err.message);
       err.message = '';
     }

@@ -792,7 +792,7 @@
 
     async function loadSlots() {
       const [slots, restocks] = await Promise.all([api('listSlots'),
-        USE_DATABASE && canLoad ? api('restockList', { box, slot: slotNumber }).catch(() => []) : []]);
+        USE_DATABASE && canLoad ? api('restockList', { box, slot: slotNumber }, { quiet: true }).catch(() => []) : []]);
       allSlots = slots;
       restock = restocks[0] || null;
       slot = allSlots.find((s) => s.box === box && s.slot === slotNumber);

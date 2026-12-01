@@ -71,7 +71,8 @@
               : 'View only. Packs that sold out are marked during Close Day. Tell the owner when a slot needs a new pack.';
       document.getElementById('bulkGroup').classList.toggle('hidden', !USE_DATABASE || !can(session, 'load_packs'));
       if (USE_DATABASE && can(session, 'load_packs')) {
-        api('restockList').then((list) => {
+        api('restockList', {}, { quiet: true }).then( // Pro only: no pop-up just for opening Slots
+          (list) => {
           document.getElementById('restockRow').classList.toggle('hidden', !list.length);
           document.getElementById('restockCount').textContent = list.length;
           document.getElementById('restockSub').textContent = `${list.length === 1 ? '1 empty slot has' : `${list.length} empty slots have`} packs in the back`;

@@ -231,7 +231,7 @@
     async function showRestock() {
       if (!USE_DATABASE || !can(session, 'load_packs')) return;
       try {
-        const list = await api('restockList');
+        const list = await api('restockList', {}, { quiet: true }); // Pro only: no pop-up just for opening Home
         $('restockCard').classList.toggle('hidden', !list.length);
         $('restockCardSub').textContent = `${list.length === 1 ? '1 empty slot has' : `${list.length} empty slots have`} packs in the back`;
       } catch (err) {}
