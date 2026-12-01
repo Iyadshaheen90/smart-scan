@@ -1,9 +1,10 @@
 # Smart Scan
 
-Scratcher (California Lottery instant ticket) tracking for Route 66 Liquor. Phone-first web app:
-static pages on GitHub Pages, backend in Google Apps Script, data in Google Sheets (moving to Supabase on Dec 1, 2026).
-The production database (`smart-scan-prod`) is set up and holds an imported copy; only the owner's phone uses it
-(More → Try the Database) until the cutover.
+Scratcher ticket tracking for Route 66 Liquor (a third-party tool, not tied to any lottery).
+Phone-first web app: static pages on GitHub Pages, data in the Supabase database
+(`smart-scan-prod`) since the cutover on 2026-11-30 (`BACKEND = 'supabase'`). The old
+Apps Script + Google Sheets backend is locked as a read-only archive (`unlock` +
+`BACKEND = 'sheets'` is the rollback, see docs/cutover.md).
 
 - Live app: https://iyadshaheen90.github.io/smart-scan/src/index.html (Pages serves the repo root, so pages live under `/src/`)
 - Backend URL: `SMART_SCAN_API_URL` in `src/config.js` (one Web App deployment, updated in place so the URL never changes)
@@ -103,6 +104,7 @@ Columns are in `Schema.js`. The owner reads these after each close but should no
 ## Test and deploy
 
 Run only the tests that cover the change (list in `docs/testing.md`), plus `node test/sw-version.js` for page changes.
+Browser tests serve `config.js` pinned to Sheets unless a test passes `configJs` (harness `SHEETS_CONFIG` / `DB_CONFIG`).
 
 ```sh
 npx @google/clasp push -f                 # push backend (clasp isn't installed globally; already logged in)
