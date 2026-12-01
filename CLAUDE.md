@@ -30,7 +30,8 @@ Apps Script + Google Sheets backend is locked as a read-only archive (`unlock` +
 - **Subscriptions:** step 1 (migration 0033, **dev only until the cutover settles**; never a blanket prod `db push`
   before then): read-only is in `app.lock_store()`; a save a read-only store must still allow calls
   `app.lock_store_any()` instead. Step 2 pages are live but show only when the session has `subscription`:
-  `plans.html`, `subscription.html`, the Upgrade to Pro pop-up (`showPlanPopup`), Home `#planBanner`; buying isn't
+  `plans.html`, `subscription.html`, the Upgrade to Pro pop-up (`showPlanPopup`; a page's own background call to a
+  Pro-only action passes `api(action, params, { quiet: true })`: no pop-up), Home `#planBanner`; buying isn't
   wired (steps 3-5 need RevenueCat / Stripe). See docs/supabase.md "Subscriptions step 1", docs/code-map.md.
 - **Find a Slot (live, pages only):** a quiet floating magnifier on Slots opens a full-screen search of the loaded
   slots by game or pack number (every box, tickets left as of the last close). docs/code-map.md `slots.html`.
@@ -56,7 +57,7 @@ that applies to almost every change belongs below.
 
 ## Layout
 
-- `src/` frontend, plain HTML + JS, no build. `api.js` = `api(action, params)` + session; `nav.js` header/tab bar;
+- `src/` frontend, plain HTML + JS, no build. `api.js` = `api(action, params, opts)` + session; `nav.js` header/tab bar;
   `style.css` shared tokens; `sw.js` cache-first service worker; `faq.js` Help & FAQ text (en/es/ar).
 - `src/apps-script/` backend (one global scope, pushed with clasp). `WebApp.js` router (`owner: true` / `allow: [...]`).
 - `supabase/` migrations, functions and tests for the database version. `test/` backend scenarios, `test/browser/`
