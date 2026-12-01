@@ -6,13 +6,12 @@
 // Both backends are answered here: nothing reaches the real database or Apps Script.
 // Run: node test/browser/rollback.js
 const assert = require('assert/strict');
-const fs = require('fs'); const path = require('path');
-const { openApp, sleep } = require('./harness');
+const { openApp, sleep, SHEETS_CONFIG, DB_CONFIG } = require('./harness');
 
-const CONFIG = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'config.js'), 'utf8');
-assert.match(CONFIG, /const BACKEND = 'sheets';/, 'config.js is on Sheets (the rollback target)');
-const DB_CONFIG = CONFIG.replace("const BACKEND = 'sheets';", "const BACKEND = 'supabase';");
-const DB_URL = CONFIG.match(/SUPABASE_URL = '([^']+)'/)[1];
+// The real config.js pinned to each backend (harness), so the test reads the same before and after the cutover.
+assert.match(DB_CONFIG, /const BACKEND = 'supabase';/);
+assert.match(SHEETS_CONFIG, /const BACKEND = 'sheets';/, 'the rollback target is Sheets');
+const DB_URL = DB_CONFIG.match(/SUPABASE_URL = '([^']+)'/)[1];
 
 // The database is only recorded and refused here; after the rollback nothing may reach it.
 const dbRequests = [];
@@ -54,7 +53,7 @@ const handle = async (body) => {
     });
 
     // 2. The rollback: the pages come back with BACKEND 'sheets'.
-    app.setConfig(null);
+    app.setConfig(SHEETS_CONFIG);
     dbRequests.length = 0;
     for (const p of ['index.html', 'slots.html', 'backstock.html', 'close.html', 'more.html']) {
       await page.goto(base + p);

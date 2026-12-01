@@ -7,7 +7,15 @@ const http = require('http'); const fs = require('fs'); const path = require('pa
 const { fakeSheet } = require('../fakes');
 
 const ROOT = path.join(__dirname, '..', '..', 'src');
-const API_URL = fs.readFileSync(`${ROOT}/config.js`, 'utf8').match(/https:[^'"]+/)[0];
+const REAL_CONFIG = fs.readFileSync(`${ROOT}/config.js`, 'utf8');
+const API_URL = REAL_CONFIG.match(/https:[^'"]+/)[0];
+// The real config.js with BACKEND pinned either way. The live app is on the database since the cutover (2026-11-30), but
+// these tests answer the Sheets backend (`handle`), so a test without its own configJs gets SHEETS_CONFIG; a rollback to
+// Sheets is still possible, and tests that need the database pass DB_CONFIG or their own config.
+const pinBackend = (b) => REAL_CONFIG.replace(/const BACKEND = '[^']*';/, `const BACKEND = '${b}';`);
+const SHEETS_CONFIG = pinBackend('sheets');
+const DB_CONFIG = pinBackend('supabase');
+if (!/const BACKEND = '[^']*';/.test(REAL_CONFIG)) throw new Error('config.js has no BACKEND line');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 // `handle` returns this to act like the phone has no connection.
 const ABORT = Symbol('abort');
@@ -20,13 +28,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // (default: accept). setHandle swaps in a different handle for later requests.
 // For the database backend (test/browser/db-sign-in.js): configJs is served instead of config.js, signedIn: false
 // starts signed out, and intercept(req) may answer any other request itself (returns true when it did).
-// setConfig(js) serves a different config.js from the next page load (null: the real one), e.g. a rollback test.
+// setConfig(js) serves a different config.js from the next page load (null: SHEETS_CONFIG), e.g. a rollback test.
+// Without configJs the pages get SHEETS_CONFIG (the real config.js on Sheets), whatever BACKEND the live app has.
 async function openApp({ role = 'owner', username = role === 'owner' ? 'o' : 'e', permissions, handle, onDialog, configJs,
   signedIn = true, intercept, splash = false }) {
   const server = http.createServer((req, res) => {
-    if (configJs && req.url.split('?')[0] === '/config.js') {
+    if (req.url.split('?')[0] === '/config.js') {
       res.writeHead(200, { 'Content-Type': 'text/javascript' });
-      return res.end(configJs);
+      return res.end(configJs || SHEETS_CONFIG);
     }
     const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -136,4 +145,4 @@ const rowText = (page, game) => page.$eval(gameRow(game), (b) => b.innerText.rep
 // Back Stock opens on the list for the owner; Scan shows the camera and the three modes.
 const showScan = (page) => page.click('#viewSwitch button[data-view="scan"]');
 
-module.exports = { openApp, backendInVm, removeInDialog, typeTop, tapUseThisNumber, tapGameRow, rowText, gameRow, showScan, ABORT, sleep };
+module.exports = { SHEETS_CONFIG, DB_CONFIG, openApp, backendInVm, removeInDialog, typeTop, tapUseThisNumber, tapGameRow, rowText, gameRow, showScan, ABORT, sleep };

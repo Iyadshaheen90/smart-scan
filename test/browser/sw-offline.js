@@ -4,6 +4,9 @@
 const assert = require('assert/strict');
 const puppeteer = require('puppeteer-core');
 const http = require('http'); const fs = require('fs'); const path = require('path');
+// The real config.js pinned to Sheets (harness): this checks Slots' offline Try again with a Sheets session, whatever
+// BACKEND the live app has.
+const { SHEETS_CONFIG } = require('./harness');
 
 const ROOT = path.join(__dirname, '..', '..', 'src');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -11,6 +14,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 
 (async () => {
   const server = http.createServer((req, res) => {
+    if (req.url.split('?')[0] === '/config.js') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript' });
+      return res.end(SHEETS_CONFIG);
+    }
     const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });

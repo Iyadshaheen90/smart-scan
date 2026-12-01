@@ -5,10 +5,10 @@
 // in a browser still on Sheets using the database for that page only. Database requests are answered here: nothing reaches the real one.
 // Run: node test/browser/phone-switch.js
 const assert = require('assert/strict');
-const fs = require('fs'); const path = require('path');
-const { openApp, sleep } = require('./harness');
+const { openApp, sleep, SHEETS_CONFIG, DB_CONFIG } = require('./harness');
 
-const CONFIG = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'config.js'), 'utf8');
+// The real config.js pinned to Sheets (harness): Try the Database only exists before the cutover or after a rollback.
+const CONFIG = SHEETS_CONFIG;
 const DB_URL = CONFIG.match(/SUPABASE_URL = '([^']+)'/)[1];
 assert.ok(DB_URL.startsWith('https://'), 'config.js has the database address');
 const KEY = 'smartScanPhoneBackend';
@@ -158,8 +158,7 @@ const dbSession = (role, username) => ({ backend: 'supabase', accessToken: 'a', 
   await app.close();
 
   // ---- At the cutover (BACKEND 'supabase') the switch is forgotten and not offered ----
-  const cutover = CONFIG.replace("const BACKEND = 'sheets';", "const BACKEND = 'supabase';");
-  assert.notEqual(cutover, CONFIG);
+  const cutover = DB_CONFIG;
   app = await openApp({ role: 'owner', handle, intercept, configJs: cutover, signedIn: false });
   await app.page.evaluate((s, k) => { localStorage.setItem('smartScanSession', JSON.stringify(s)); localStorage.setItem(k, 'database'); }, dbSession('owner', 'o'), KEY);
   await go(app.page, `${app.base}more.html`);
