@@ -7,7 +7,7 @@ const STORE_NAME = 'Route 66 Liquor';
 
 // Which backend the pages use: 'sheets' (the Apps Script above) until the database move's cutover (Dec 1, 2026), then
 // 'supabase'. Switching back to 'sheets' is the rollback.
-const BACKEND = 'sheets';
+const BACKEND = 'supabase';
 // The production Supabase project (smart-scan-prod) and its public (anon) key, filled in 2026-11-10 for the side-by-side
 // week (a phone switched with More → Try the Database uses them; see api.js). The key only lets
 // the app call the API; every database function checks who is signed in and what they may do.
