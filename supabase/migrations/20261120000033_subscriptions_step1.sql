@@ -155,14 +155,17 @@ select pg_temp.patch('public.theft_report(uuid, jsonb)',
   report := app.theft_report_body(p_store, req);$x$);
 
 -- Basic: one shift close per business day for the whole store (owner 2026-11-12); deleting it frees the day again.
+-- (Anchored on the text after the "already closed" check, which 0034 shortened: prod gets 0034 first.)
 select pg_temp.patch('public.submit_shift_close(uuid, jsonb)',
-  $x$    perform app.fail('already_closed', 'Today has already been closed, so there''s no shift left to close.');
-  end if;$x$,
-  $x$    perform app.fail('already_closed', 'Today has already been closed, so there''s no shift left to close.');
-  end if;
+  $x$  end if;
+  if m.role <> 'owner' then
+    select * into mine from app.shift_closes$x$,
+  $x$  end if;
   if not app.has_pro('shift closes') and exists (select 1 from app.shift_closes s where s.shift_date = today) then
     perform app.fail('needs_pro', 'Basic has one shift close a day. Pro has no limit.');
-  end if;$x$);
+  end if;
+  if m.role <> 'owner' then
+    select * into mine from app.shift_closes$x$);
 
 -- Employees: Basic 2, Pro 10 (adding one, or turning one back on).
 select pg_temp.patch('public.member_admin_check(uuid, jsonb)',
