@@ -753,6 +753,15 @@ const FAQ = [
     title: { en: 'Your Store', es: 'Tu tienda', ar: 'متجرك' },
     items: [
       {
+        id: 'store-hours', who: 'owner', backend: 'supabase', go: 'store-settings.html',
+        q: { en: 'How do I set the store\'s business hours?', es: '¿Cómo pongo el horario de la tienda?', ar: 'كيف أضبط ساعات عمل المتجر؟' },
+        a: {
+          en: 'More → Store Settings → Business Hours. Tap a day to set when you open and close, or turn off Open This Day. Same for Every Day copies it to all days. It saves right away.\nEveryone gets a Day Not Closed reminder 15 minutes before closing if the day isn\'t closed.',
+          es: 'More → Store Settings → Business Hours. Toque un día para poner a qué hora abre y cierra, o apague Open This Day. Same for Every Day lo copia a todos los días. Se guarda al instante.\nTodos reciben un recordatorio Day Not Closed 15 minutos antes de cerrar si el día no está cerrado.',
+          ar: 'More ← Store Settings ← Business Hours. اضغط على يوم لتحديد وقت الفتح والإغلاق، أو أوقف Open This Day. يقوم Same for Every Day بنسخها إلى كل الأيام. تُحفظ فوراً.\nيتلقى الجميع تذكير Day Not Closed قبل الإغلاق بـ 15 دقيقة إذا لم يُغلق اليوم.',
+        },
+      },
+      {
         id: 'store-settings', who: 'owner', backend: 'supabase', go: 'store-settings.html',
         q: { en: 'How do I change the store\'s hours or time zone?', es: '¿Cómo cambio el horario o la zona horaria de la tienda?', ar: 'كيف أغيّر ساعات المتجر أو المنطقة الزمنية؟' },
         a: {
@@ -829,6 +838,15 @@ const FAQ = [
           en: 'Yes. In Notifications, tap the gear. Each switch is yours only, for this store. Off stops the phone alert; it still shows in Notifications. Phone alerts come with the store apps, so your choices are saved for then.\nQuiet Hours (11 PM to 7 AM to start) keeps the phone quiet at night. Tap it to change the hours or turn it off.',
           es: 'Sí. En Notifications, toque el engrane. Cada interruptor es solo suyo, para esta tienda. Apagado detiene la alerta del teléfono; igual aparece en Notifications. Las alertas del teléfono llegan con las apps de las tiendas de apps, así que sus opciones quedan guardadas para entonces.\nQuiet Hours (de 11 PM a 7 AM al empezar) mantiene el teléfono en silencio de noche. Tóquelo para cambiar las horas o apagarlo.',
           ar: 'نعم. في Notifications، اضغط رمز الترس. كل مفتاح خاص بك وحدك، لهذا المتجر. الإيقاف يمنع تنبيه الهاتف فقط، ويبقى الإشعار ظاهراً في Notifications. تنبيهات الهاتف تأتي مع تطبيقات المتاجر، لذا تُحفظ اختياراتك لذلك الوقت.\nQuiet Hours (من 11 مساءً إلى 7 صباحاً في البداية) تُبقي الهاتف هادئاً ليلاً. اضغطها لتغيير الساعات أو إيقافها.',
+        },
+      },
+      {
+        id: 'notif-timed', who: 'everyone', backend: 'supabase',
+        q: { en: 'Which notifications come on their own?', es: '¿Qué notificaciones llegan solas?', ar: 'ما الإشعارات التي تأتي تلقائياً؟' },
+        a: {
+          en: '- Day Not Closed: a reminder 15 minutes before closing time if the day isn\'t closed, and a note after the day ends if it was missed.\n- Ready to Restock: a slot empty 30 minutes with packs of its game in the back.\n- Game Running Low: a game in a slot with none left in the back.\n- Monday at 9 AM, for the owner: the Weekly Summary and Settling.',
+          es: '- Day Not Closed: un recordatorio 15 minutos antes de la hora de cierre si el día no está cerrado, y un aviso al terminar el día si no se cerró.\n- Ready to Restock: una casilla vacía 30 minutos con paquetes de su juego atrás.\n- Game Running Low: un juego en una casilla sin paquetes atrás.\n- Lunes a las 9 AM, para el dueño: Weekly Summary y Settling.',
+          ar: '- Day Not Closed: تذكير قبل وقت الإغلاق بـ 15 دقيقة إذا لم يُغلق اليوم، وتنبيه بعد انتهاء اليوم إذا لم يُغلق.\n- Ready to Restock: خانة فارغة منذ 30 دقيقة ولعبتها لها رزم في المخزن.\n- Game Running Low: لعبة في خانة ولم يبق منها شيء في المخزن.\n- يوم الاثنين الساعة 9 صباحاً، للمالك: Weekly Summary وSettling.',
         },
       },
       {

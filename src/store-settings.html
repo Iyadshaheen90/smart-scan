@@ -22,9 +22,35 @@
 
   <p class="sub hidden" id="notYet">Store Settings starts with the new database on Dec 1.</p>
 
+  <!-- Business hours (owner 2026-12-02): open and close per day of the week, saved right away (they don't move sales).
+       Day Not Closed reminds everyone 15 minutes before that day's close (store_hours / save_store_hours). -->
+  <div class="group-block group-first hidden" id="hoursBlock">
+    <h2 class="group-label">Business Hours</h2>
+    <div class="group" id="hoursList"></div>
+    <p class="field-help settings-note">Everyone gets a reminder 15 minutes before closing if the day isn't closed.</p>
+    <div id="hoursMessage" class="message"></div>
+  </div>
+
+  <div id="dayDialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <div class="dialog">
+      <div class="dialog-title" id="dayTitle"></div>
+      <label class="quiet-switch">Open This Day<input type="checkbox" class="toggle" id="dayOpen" aria-label="Open This Day"></label>
+      <div class="quiet-hours">
+        <div><label for="dayOpens">Opens</label><select id="dayOpens"></select></div>
+        <div><label for="dayCloses">Closes</label><select id="dayCloses"></select></div>
+      </div>
+      <label class="quiet-switch">Same for Every Day<input type="checkbox" class="toggle" id="dayAll" aria-label="Same for Every Day"></label>
+      <div id="dayMessage" class="message"></div>
+      <div class="dialog-buttons">
+        <button type="button" id="dayCancel">Cancel</button>
+        <button type="button" class="save" id="daySave">Save</button>
+      </div>
+    </div>
+  </div>
+
   <form id="settingsForm" class="hidden" novalidate>
-    <div class="group-block group-first">
-      <h2 class="group-label">Hours</h2>
+    <div class="group-block">
+      <h2 class="group-label">Business Day</h2>
       <div class="card settings-card">
         <label for="timeZone">Time Zone</label>
         <select id="timeZone" disabled></select>
@@ -73,6 +99,7 @@
     } else if (session) {
       $('settingsForm').classList.remove('hidden');
       load();
+      loadHours();
     }
 
     function drawDayEndHelp() {
@@ -110,6 +137,77 @@
       } catch (err) {
         showLoadError($('message'), err, load);
         return false;
+      }
+    }
+
+    // ---- Business hours ----
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    let hours = null;
+    let editing = 0;
+    // '23:00' → '11 PM', '22:30' → '10:30 PM'
+    function timeWords(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      const hour = h % 12 === 0 ? 12 : h % 12;
+      return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
+    }
+    for (const id of ['dayOpens', 'dayCloses']) {
+      for (let q = 0; q < 96; q += 1) {
+        const hhmm = `${String(Math.floor(q / 4)).padStart(2, '0')}:${String((q % 4) * 15).padStart(2, '0')}`;
+        $(id).append(new Option(timeWords(hhmm), hhmm));
+      }
+    }
+    function drawHours() {
+      $('hoursList').replaceChildren(...DAYS.map((name, i) => {
+        const day = hours && hours[i];
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'group-row setting-row';
+        row.dataset.day = i;
+        row.innerHTML = '<span class="row-text"><span class="row-main"><span class="row-title"></span></span>'
+          + '<span class="quiet-value"></span><span class="row-chev" data-icon="chevronRight"></span></span>';
+        row.querySelector('.row-title').textContent = name;
+        row.querySelector('.quiet-value').textContent = !hours ? 'Not Set' : day ? `${timeWords(day.open)} – ${timeWords(day.close)}` : 'Closed';
+        row.addEventListener('click', () => openDay(i));
+        return row;
+      }));
+      fillIcons($('hoursList'));
+      $('hoursBlock').classList.remove('hidden');
+    }
+    const drawDayInputs = () => { $('dayOpens').disabled = !$('dayOpen').checked; $('dayCloses').disabled = !$('dayOpen').checked; };
+    $('dayOpen').addEventListener('change', drawDayInputs);
+    function openDay(i) {
+      editing = i;
+      const day = hours ? hours[i] : { open: '08:00', close: '23:00' };
+      $('dayTitle').textContent = DAYS[i];
+      $('dayOpen').checked = Boolean(day);
+      $('dayOpens').value = day ? day.open : '08:00';
+      $('dayCloses').value = day ? day.close : '23:00';
+      // Not set yet: the first day's hours go to every day unless turned off.
+      $('dayAll').checked = !hours;
+      showMessage($('dayMessage'), '');
+      drawDayInputs();
+      $('dayDialog').classList.remove('hidden');
+    }
+    $('dayCancel').addEventListener('click', () => $('dayDialog').classList.add('hidden'));
+    $('daySave').addEventListener('click', async () => {
+      const day = $('dayOpen').checked ? { open: $('dayOpens').value, close: $('dayCloses').value } : null;
+      if (day && day.open === day.close) { showMessage($('dayMessage'), 'Pick a close time after the open time.'); return; }
+      const next = $('dayAll').checked ? DAYS.map(() => day) : DAYS.map((_, i) => (i === editing ? day : (hours ? hours[i] : null)));
+      try {
+        const answer = await whileBusy($('daySave'), 'Saving…', () => api('saveStoreHours', { hours: next }));
+        hours = answer.hours;
+        $('dayDialog').classList.add('hidden');
+        drawHours();
+      } catch (err) {
+        showMessage($('dayMessage'), err.message);
+      }
+    });
+    async function loadHours() {
+      try {
+        hours = (await api('storeHours')).hours;
+        drawHours();
+      } catch (err) {
+        showLoadError($('hoursMessage'), err, loadHours);
       }
     }
 

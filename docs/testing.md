@@ -46,6 +46,7 @@ node test/browser/db-sign-in.js           # pages on BACKEND 'supabase' against 
 # supabase/tests/subscriptions_test.sql (node test/db/run.js subscriptions): store_access + margins, Basic / Pro limits, read-only, paused, first answers, new stores
 node test/browser/db-sign-in-username.js  # dev, real: email once, username at the remembered store, username + Store ID, 5 wrong → locked 15 min
 node test/browser/notifications.js        # notification center (faked database): bell on tab pages / count / 9+ / none on Sheets, list words per kind, groups, unread, Mark All, tap opens, empty, employee no dollars, settings per person, Quiet Hours
+# supabase/tests/timed_notifications_test.sql (node test/db/run.js timed): store hours, close time, reminder, missed, closed Sunday, running low, restock after 30 min, Monday weekly + settling, quiet pass, who sees
 # supabase/tests/notifications_test.sql (node test/db/run.js notifications): who sees what, no dollars for employees, read, settings, history events, Employee Left, problem reports to the sender, 60 days
 node test/browser/plans-pages.js         # subscriptions step 2 (faked database): Plans, Subscription states, More row, Home banner, Upgrade pop-up owner / employee, nothing without a plan
 node test/browser/sign-in-username.js     # Sign In page (faked database): one box, Store ID box, remembered store + Change, email path, wrong / locked, Forgot

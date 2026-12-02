@@ -1172,6 +1172,8 @@ a.link-button { display: block; width: fit-content; margin: 18px auto 0; padding
 .notif-row .row-icon.amber { background: var(--amber-bg); color: var(--amber); }
 .notif-row .row-icon.danger { background: var(--error-bg); color: var(--danger); }
 .notif-row .row-title { color: #c9cecc; }
+/* A line is never cut off (counts, dollars, days): it wraps to a second line instead. */
+.notif-row .row-sub { white-space: normal; overflow: visible; line-height: 1.35; }
 .notif-row.unread .row-title { font-weight: 700; color: var(--text); }
 .notif-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; font-size: 12px; color: var(--muted); }
 .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-bright); }

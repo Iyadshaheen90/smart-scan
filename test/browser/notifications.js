@@ -47,6 +47,7 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
   let items = OWNER_ITEMS();
   let unread = 3;
   let settings = null;
+  let storeHours = null;
   const calls = [];
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
   const app = await openApp({ signedIn: false, configJs: CONFIG,
@@ -66,6 +67,9 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
         await send(200, { unread: items.filter((n) => n.unread).length });
       } else if (fn === 'notification_settings') await send(200, settings);
       else if (fn === 'save_notification_settings') { settings = { ...settings, ...body.req }; await send(200, settings); }
+      else if (fn === 'store_hours') await send(200, { hours: storeHours });
+      else if (fn === 'save_store_hours') { storeHours = body.req.hours; await send(200, { hours: storeHours }); }
+      else if (fn === 'store_settings') await send(200, { timeZone: 'America/Los_Angeles', dayEndHour: 0, ticketOrder: 'descending' });
       else if (fn === 'my_stores') await send(200, []);
       else await send(200, {});
       return true;
@@ -198,6 +202,61 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
     assert.equal(await shown(page, '#hideRow'), false);
     assert.equal(await page.evaluate(() => document.body.innerText.includes('value')), false, 'Packs, not Packs and value');
 
+    // ---- Part 2's kinds (timed) ----
+    items = [
+      { id: 21, kind: 'day_not_closed', data: { date: TODAY, reminder: true, close: '22:45' }, date: TODAY, time: '10:30 PM', unread: true },
+      { id: 20, kind: 'ready_to_restock', data: { slots: [{ box: 1, slot: 4, game: '1747' }, { box: 1, slot: 9, game: '2222' }, { box: 2, slot: 17, game: '1747' }] },
+        date: TODAY, time: '9:42 PM', unread: true },
+      { id: 19, kind: 'running_low', data: { game: '1747' }, date: TODAY, time: '6:30 PM', unread: false },
+      { id: 18, kind: 'day_not_closed', data: { date: storeDay(2), missed: true, until: '12:00 PM' }, date: storeDay(1), time: '12:05 AM', unread: false },
+      { id: 17, kind: 'weekly_summary', data: { from: storeDay(9), to: storeDay(3), dollars: 15880, tickets: 900, closes: 7, packsSoldOut: 41 },
+        date: storeDay(2), time: '9:05 AM', unread: false },
+      { id: 16, kind: 'settling', data: { packs: 4 }, date: storeDay(2), time: '9:05 AM', unread: false },
+    ];
+    await as('owner', 'notifications.html');
+    const timed = await page.$$eval('.notif-row', (els) => els.map((e) => e.querySelector('.row-title').textContent + ' | ' + e.querySelector('.row-sub').textContent));
+    assert.equal(timed[0], 'Day Not Closed | Close Day before 10:45 PM.');
+    assert.equal(timed[1], '3 Slots Ready to Restock | Box 1 · Slots 4, 9 · Box 2 · Slot 17');
+    assert.equal(timed[2], 'Game 1747 Running Low | None in the back. Order more.');
+    assert.match(timed[3], /^Day Not Closed \| [A-Z][a-z]{2} \d{1,2} wasn't closed\. Close it by 12:00 PM\.$/);
+    assert.match(timed[4], /^Weekly Summary \| [A-Z][a-z]{2} \d{1,2} – [A-Z][a-z]{2} \d{1,2} · \$15,880 · 41 packs sold out$/);
+    assert.equal(timed[5], 'Settling | 4 packs live 50+ days');
+    await shot('timed');
+    await Promise.all([page.waitForNavigation(), page.click('.notif-row[data-id="18"]')]);
+    assert.match(page.url(), /close\.html\?yesterday=1$/, 'missed: Close Yesterday');
+
+    // ---- Store Settings → Business Hours ----
+    await as('owner', 'store-settings.html');
+    const hourRows = () => page.$$eval('#hoursList .group-row', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+    assert.deepEqual(await hourRows(), ['Sunday Not Set', 'Monday Not Set', 'Tuesday Not Set', 'Wednesday Not Set',
+      'Thursday Not Set', 'Friday Not Set', 'Saturday Not Set']);
+    await page.click('#hoursList [data-day="1"]');
+    assert.equal(await text(page, '#dayTitle'), 'Monday');
+    assert.equal(await page.$eval('#dayAll', (e) => e.checked), true, 'not set yet: every day');
+    await page.select('#dayOpens', '09:00');
+    await page.select('#dayCloses', '23:00');
+    await page.click('#daySave');
+    await sleep(300);
+    assert.equal(storeHours.length, 7);
+    assert.deepEqual(storeHours[3], { open: '09:00', close: '23:00' });
+    assert.equal((await hourRows())[1], 'Monday 9 AM – 11 PM');
+    // Sunday closed, only Sunday.
+    await page.click('#hoursList [data-day="0"]');
+    assert.equal(await page.$eval('#dayAll', (e) => e.checked), false);
+    await page.click('#dayOpen');
+    await page.click('#daySave');
+    await sleep(300);
+    assert.equal(storeHours[0], null);
+    assert.deepEqual(storeHours[6], { open: '09:00', close: '23:00' });
+    assert.deepEqual((await hourRows()).slice(0, 2), ['Sunday Closed', 'Monday 9 AM – 11 PM']);
+    // Open and close the same: refused on the page.
+    await page.click('#hoursList [data-day="2"]');
+    await page.select('#dayCloses', '09:00');
+    await page.click('#daySave');
+    assert.equal(await text(page, '#dayMessage'), 'Pick a close time after the open time.');
+    await page.click('#dayCancel');
+    await shot('store-hours');
+
     // ---- Sheets: no bell ----
     await app.setConfig(null);
     await page.goto(base + 'login.html');
@@ -206,7 +265,7 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
     await page.goto(base + 'index.html');
     await sleep(300);
     assert.equal(await page.$('#bell'), null, 'no bell on Sheets');
-    console.log('notifications: bell, list, read, empty, employee, settings, quiet hours, Sheets');
+    console.log('notifications: bell, list, read, empty, employee, settings, quiet hours, timed kinds, store hours, Sheets');
   } finally {
     await app.close();
   }

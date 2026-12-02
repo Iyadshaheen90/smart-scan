@@ -15,7 +15,9 @@ const out = execFileSync('npx', ['--yes', 'supabase@2.122.0', 'db', 'query', ...
 const a = JSON.parse(out.slice(out.indexOf('{'))).rows[0].audit;
 
 // The only functions postgres may own: three plain helpers and the six that must read Vault or auth.users.
-const POSTGRES_PLAIN = ['app.fail', 'app.uid', 'app.current_store_id'];
+// app.run_timed_notifications (migration 0037): the pg_cron job's entry; it only lists the stores (row security would
+// hide them) and hands each to app.timed_notifications, which runs as smart_scan_api inside that one store.
+const POSTGRES_PLAIN = ['app.fail', 'app.uid', 'app.current_store_id', 'app.run_timed_notifications'];
 const POSTGRES_DEFINER = ['app.store_retailer_number', 'app.save_retailer_number', 'app.forget_retailer_number',
   'public.service_is_current_password', 'public.service_account_info', 'public.service_sign_in_check'];
 const problems = [];

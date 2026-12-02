@@ -159,7 +159,18 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   first sign-in (employee_joined), service_set_problem_status (problem_report, to the sender); the page tells
   theft_report_sent and close_not_sent. Read: list_notifications, notification_count, mark_notifications_read,
   notification_settings, save_notification_settings. Employees get no `dollars`. Anchors don't overlap 0033's (checked on
-  prod). Part 2 (timed: day_not_closed, ready_to_restock, running_low, settling, weekly_summary) needs a scheduler.
+  prod).
+- **Notification center part 2 + store hours (migration 0037, 2026-12-02):** `stores.business_hours` jsonb [Sunday ..
+  Saturday] of { open, close } (quarter hours; close before open = after midnight) or null (closed day); whole column
+  null = not set. `store_hours` / `save_store_hours` (owner, any time). `app.closing_time(day)` (no hours: the business
+  day's end). **pg_cron** job `smart-scan-timed-notifications` every 5 minutes runs `app.run_timed_notifications()`
+  (owned by postgres to list the stores, allowed in db-audit; skips test stores), which calls
+  `app.timed_notifications(store)` (smart_scan_api, row security per store): Day Not Closed reminder 15 min before close
+  (`remind:<day>`) and missed (`missed:<day>`, not for a closed day), Ready to Restock after 30 min empty (Pro, grouped,
+  `restock:<pack id>`), Running Low (`low:<game>`, re-armed once it has stock), Monday 9 AM Weekly Summary + Settling
+  (Pro) (`week:<monday>`). `app.notification_marks` keeps what was sent; the migration's quiet pass marks how things
+  stood, so nothing old is announced. **Don't name a plpgsql variable `business_hours`** (set_store_settings already
+  has one called `hours`: that's why the column isn't called hours). Test: timed_notifications_test.sql (test_now).
 - **Subscriptions step 1 (migration 0033; DEV ONLY until after the Dec 1 cutover settles; design:
   `~/.claude/plans/smart-scan-subscriptions-design.md`):** `app.store_subscriptions` (one row per store, set only with
   the service key: `service_set_subscription`), `app.store_access(store)` = pro | basic | read_only (comp = Pro;

@@ -174,7 +174,10 @@ Frontend (`src/`, plain HTML + JS, no build):
   More and the employee's Slots (never beside a back pill), count from `notificationCount` (last count per store kept
   in sessionStorage, "9+"). More → Account → Notifications (`db-only`). Events the page tells the server (`tellServer`
   in api.js): Close Not Sent on a `wrong_day` refusal (sendPendingClose, close.html submitShift), Theft Report Sent
-  when the report is shared, copied or printed (once per report). Test: test/browser/notifications.js.
+  when the report is shared, copied or printed (once per report). Part 2 kinds (timed): day_not_closed (reminder →
+  close.html, missed → close.html?yesterday=1), ready_to_restock, running_low, settling, weekly_summary. Lines wrap, never
+  cut off. Store Settings → Business Hours (`#hoursList`, a pop-up per day, Same for Every Day; saves right away with
+  `saveStoreHours`). Test: test/browser/notifications.js.
 - `restock.html` Ready to Restock (Pro; database only; owner + Load packs; owner 2026-11-16): `restockList` rows
   (`[data-slot="b-s"]`) = empty slots whose last game has packs in the back, with the oldest (`oldestPackWords` in
   api.js) and "N in Back"; a row opens `activate.html?from=restock`. Shown from Home `#restockCard` and Slots

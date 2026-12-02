@@ -85,7 +85,34 @@
         line: line(d.packs != null ? plural(d.packs, 'pack') : null, by(d)) }),
       close_not_sent: (d) => ({ icon: 'clock', tone: 'danger', title: d.shift ? 'Shift Close Not Sent' : 'Close Not Sent',
         href: d.shift ? 'close.html?shift=1' : 'close.html', line: line(dayWords(d.date), d.by ? `${d.by}'s phone` : null, 'Scan again') }),
+      // Part 2, the timed ones (migration 0037).
+      day_not_closed: (d) => (d.reminder
+        ? { icon: 'clock', tone: 'amber', title: 'Day Not Closed', href: 'close.html', line: `Close Day before ${timeWords(d.close)}.` }
+        : { icon: 'clock', tone: 'danger', title: 'Day Not Closed', href: 'close.html?yesterday=1',
+          line: `${dayWords(d.date)} wasn't closed. Close it by ${d.until}.` }),
+      ready_to_restock: (d) => ({ icon: 'box', tone: 'amber', href: 'restock.html',
+        title: `${d.slots.length} Slot${d.slots.length === 1 ? '' : 's'} Ready to Restock`, line: restockWords(d.slots) }),
+      running_low: (d) => ({ icon: 'ticket', tone: 'amber', title: `Game ${d.game} Running Low`,
+        href: session.role === 'owner' ? 'backstock.html' : 'slots.html',
+        line: session.role === 'owner' ? 'None in the back. Order more.' : 'None in the back.' }),
+      settling: (d) => ({ icon: 'settle', tone: 'amber', title: 'Settling', href: 'settling.html',
+        line: `${plural(d.packs, 'pack')} live 50+ days` }),
+      weekly_summary: (d) => ({ icon: 'chart', title: 'Weekly Summary', href: 'reports.html',
+        line: line(`${dayWords(d.from)} – ${dayWords(d.to)}`, money(d.dollars), `${plural(d.packsSoldOut, 'pack')} sold out`) }),
     };
+
+    // '23:00' → '11 PM', '22:30' → '10:30 PM'
+    function timeWords(hhmm) {
+      const [h, m] = String(hhmm).split(':').map(Number);
+      const hour = h % 12 === 0 ? 12 : h % 12;
+      return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
+    }
+    // [{ box, slot }] → "Box 1 · Slots 4, 9 · Box 2 · Slot 17"
+    function restockWords(slots) {
+      const boxes = new Map();
+      for (const s of slots) boxes.set(s.box, [...(boxes.get(s.box) || []), s.slot]);
+      return [...boxes].map(([box, nums]) => `Box ${box} · Slot${nums.length === 1 ? '' : 's'} ${nums.join(', ')}`).join(' · ');
+    }
 
     function yesterdayOf(ymd) {
       const d = new Date(`${ymd}T12:00:00`);
