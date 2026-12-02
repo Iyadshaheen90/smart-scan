@@ -38,6 +38,8 @@ Apps Script + Google Sheets backend is locked as a read-only archive (`unlock` +
 - **Sign in by username (live, migration 0032 + `signin` Edge Function):** one "Email or Username" box; the phone
   remembers its store (`smartScanSignInStore`), a new phone asks for the Store ID; 5 wrong tries → 15 minutes.
   Details: docs/supabase.md "Sign in by username".
+- **Notification center part 1 (migration 0036 + `notifications.html`, `notification-settings.html`, bell in nav.js):**
+  database only. Details: docs/supabase.md "Notification center", docs/code-map.md `notifications.html`.
 - **In-store demo** (owner 2026-11-20; build after Dec 1): `~/.claude/plans/smart-scan-demo-design.md`. Printable
   made-up barcodes: `node scripts/demo-cards.js` (PDF to the Desktop; every barcode read back first).
 

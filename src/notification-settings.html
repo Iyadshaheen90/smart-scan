@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1010">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Smart Scan">
+<title>Smart Scan — Notification Settings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Notification Settings (database only; screens approved by the owner 2026-11-20): a switch per notification,
+       each person per store, every one on to start. Off stops the phone alert only; it still shows in Notifications
+       (owner's choice). Saved now; the alerts themselves come with the store apps. Each person sees only the switches
+       for their access (notificationSettings: switches); Pro-only ones only in a Pro store; Trial and Billing only
+       with a plan. Lock Screen: Hide Dollar Amounts (owner), Quiet Hours (on, 11 PM - 7 AM). -->
+  <header class="app-header" data-title="Notification Settings" data-back="notifications.html" data-back-label="Notifications"></header>
+  <p class="sub">Off stops the phone alert. It still shows in Notifications.</p>
+  <div id="notOnDatabase" class="card hidden">Notifications come with the database.</div>
+  <div id="message" class="message"></div>
+  <div id="groups"></div>
+
+  <div class="group-block hidden" id="lockBlock">
+    <div class="group-label">Lock Screen</div>
+    <div class="group">
+      <label class="group-row setting-row" id="hideRow">
+        <span class="row-text"><span class="row-main"><span class="row-title">Hide Dollar Amounts</span></span>
+          <input type="checkbox" class="toggle" id="hideDollars" aria-label="Hide Dollar Amounts"></span>
+      </label>
+      <button type="button" class="group-row setting-row" id="quietRow">
+        <span class="row-text"><span class="row-main"><span class="row-title">Quiet Hours</span></span>
+          <span class="quiet-value" id="quietValue"></span><span class="row-chev" data-icon="chevronRight"></span></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="quietDialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="quietTitle">
+    <div class="dialog">
+      <div class="dialog-title" id="quietTitle">Quiet Hours</div>
+      <div class="slot-detail">No phone alerts in these hours.</div>
+      <label class="quiet-switch">Quiet Hours<input type="checkbox" class="toggle" id="quietOn" aria-label="Quiet Hours"></label>
+      <div class="quiet-hours">
+        <div><label for="quietStart">From</label><select id="quietStart"></select></div>
+        <div><label for="quietEnd">To</label><select id="quietEnd"></select></div>
+      </div>
+      <div id="quietMessage" class="message"></div>
+      <div class="dialog-buttons">
+        <button type="button" id="quietCancel">Cancel</button>
+        <button type="button" class="save" id="quietSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar" data-active="home"></nav>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="icons.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const session = requireLogin();
+    const $ = (id) => document.getElementById(id);
+    let settings = null;
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    const hourWords = (h) => (h === 0 ? '12 AM' : h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h - 12} PM`);
+
+    // The screen's groups and each switch's words (the server says which of them this person gets).
+    const GROUPS = [
+      ['Day', [['day_closed', 'Day Closed', 'Total, who and when'], ['day_not_closed', 'Day Not Closed', 'Missed by day end'],
+        ['shift_closed', 'Shift Closed', 'Name, time and total'], ['close_not_sent', 'Close Not Sent', 'Saved on a phone, not sent']]],
+      ['Stock', [['shipment_received', 'Shipment Received', session && session.role === 'owner' ? 'Packs and value' : 'Packs'],
+        ['ready_to_restock', 'Ready to Restock', 'Sold-out slots with packs in back'],
+        ['running_low', 'Game Running Low', 'None left in the back'], ['settling', 'Settling', 'Packs live 50+ days, weekly']]],
+      ['Changes and People', [['history', 'Changes to History', 'Reopened, deleted or undone'],
+        ['theft_report_sent', 'Theft Report Sent'], ['people', 'Employee Joined or Left'],
+        ['problem_report', 'Problem Report Updated']]],
+      ['Summary and Account', [['weekly_summary', 'Weekly Summary', 'Every Monday'],
+        ['billing', 'Trial and Billing', 'Trial ending, payment problems']]],
+    ];
+
+    function switchRow([key, title, sub]) {
+      const label = el('label', 'group-row setting-row');
+      const text = el('span', 'row-text');
+      const main = el('span', 'row-main');
+      main.append(el('span', 'row-title', title));
+      if (sub) main.append(el('span', 'row-sub', sub));
+      const input = el('input', 'toggle');
+      input.type = 'checkbox';
+      input.dataset.key = key;
+      input.setAttribute('aria-label', title);
+      input.checked = !settings.off.includes(key);
+      input.addEventListener('change', () => saveSwitch(input));
+      text.append(main, input);
+      label.append(text);
+      return label;
+    }
+
+    function draw() {
+      const mine = new Set(settings.switches);
+      // Trial and Billing only once the store has a plan (subscriptions).
+      if (!session.subscription) mine.delete('billing');
+      $('groups').replaceChildren(...GROUPS.map(([name, rows]) => {
+        const these = rows.filter(([key]) => mine.has(key));
+        if (!these.length) return null;
+        const block = el('div', 'group-block');
+        const group = el('div', 'group');
+        group.append(...these.map(switchRow));
+        block.append(el('div', 'group-label', name), group);
+        return block;
+      }).filter(Boolean));
+      $('hideRow').classList.toggle('hidden', settings.hideDollars === undefined);
+      $('hideDollars').checked = Boolean(settings.hideDollars);
+      $('quietValue').textContent = settings.quietHours ? `${hourWords(settings.quietStart)} – ${hourWords(settings.quietEnd)}` : 'Off';
+      $('lockBlock').classList.remove('hidden');
+      fillIcons();
+    }
+
+    async function save(change, onFail) {
+      try {
+        settings = await api('saveNotificationSettings', change);
+        showMessage($('message'), '');
+        return true;
+      } catch (err) {
+        if (onFail) onFail();
+        showMessage($('message'), err.message);
+        return false;
+      }
+    }
+
+    async function saveSwitch(input) {
+      const off = new Set(settings.off);
+      if (input.checked) off.delete(input.dataset.key); else off.add(input.dataset.key);
+      input.disabled = true;
+      await save({ off: [...off] }, () => { input.checked = !input.checked; });
+      input.disabled = false;
+    }
+
+    $('hideDollars').addEventListener('change', async () => {
+      const input = $('hideDollars');
+      input.disabled = true;
+      await save({ hideDollars: input.checked }, () => { input.checked = !input.checked; });
+      input.disabled = false;
+    });
+
+    // Quiet Hours: a pop-up with the switch and the two hours.
+    for (const id of ['quietStart', 'quietEnd']) {
+      $(id).replaceChildren(...Array.from({ length: 24 }, (_, h) => {
+        const option = el('option', null, hourWords(h));
+        option.value = h;
+        return option;
+      }));
+    }
+    const drawQuietHours = () => { $('quietStart').disabled = !$('quietOn').checked; $('quietEnd').disabled = !$('quietOn').checked; };
+    $('quietOn').addEventListener('change', drawQuietHours);
+    $('quietRow').addEventListener('click', () => {
+      $('quietOn').checked = settings.quietHours;
+      $('quietStart').value = settings.quietStart;
+      $('quietEnd').value = settings.quietEnd;
+      showMessage($('quietMessage'), '');
+      drawQuietHours();
+      $('quietDialog').classList.remove('hidden');
+    });
+    $('quietCancel').addEventListener('click', () => $('quietDialog').classList.add('hidden'));
+    $('quietSave').addEventListener('click', async () => {
+      const on = $('quietOn').checked;
+      const start = Number($('quietStart').value);
+      const end = Number($('quietEnd').value);
+      if (on && start === end) { showMessage($('quietMessage'), 'Pick two different hours.'); return; }
+      try {
+        settings = await whileBusy($('quietSave'), 'Saving…', () => api('saveNotificationSettings', { quietHours: on, quietStart: start, quietEnd: end }));
+        $('quietDialog').classList.add('hidden');
+        draw();
+      } catch (err) {
+        showMessage($('quietMessage'), err.message);
+      }
+    });
+
+    async function load() {
+      try {
+        settings = await api('notificationSettings');
+        draw();
+      } catch (err) {
+        showLoadError($('message'), err, load);
+      }
+    }
+
+    if (session) {
+      if (!USE_DATABASE) $('notOnDatabase').classList.remove('hidden');
+      else load();
+    }
+  </script>
+</body>
+</html>

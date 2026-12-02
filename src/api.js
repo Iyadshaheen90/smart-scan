@@ -684,6 +684,13 @@ function canRetryClose(err) {
   return ['network', 'server_error', 'unauthorized'].includes(err.code);
 }
 
+// Notification center (database, migration 0036): an event only the page sees (Close Not Sent, Theft Report Sent).
+// Never in the way: no pop-up, and a failure is ignored.
+function tellServer(action, params) {
+  if (!USE_DATABASE) return;
+  api(action, params, { quiet: true }).catch(() => {});
+}
+
 // Sends the saved close and returns the day's summary. If the server refuses it (for example a slot
 // changed), the saved close is dropped and the error thrown; the scans are still in Close Day's draft.
 let sendingClose = null;
@@ -699,6 +706,8 @@ function sendPendingClose() {
         return summary;
       } catch (err) {
         if (!canRetryClose(err)) clearPendingClose();
+        // Scanned on an earlier day and refused: the owner and this person get Close Not Sent.
+        if (err.code === 'wrong_day') tellServer('closeNotSent', { date: pending.date });
         throw err;
       }
     })().finally(() => { sendingClose = null; });

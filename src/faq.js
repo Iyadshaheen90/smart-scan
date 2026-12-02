@@ -800,6 +800,49 @@ const FAQ = [
     ],
   },
   {
+    // Notification center (2026-12-02, part 1; database only).
+    id: 'notifications',
+    title: { en: 'Notifications', es: 'Notificaciones', ar: 'الإشعارات' },
+    items: [
+      {
+        id: 'notif-what', who: 'everyone', backend: 'supabase', go: 'notifications.html',
+        q: { en: 'What\'s in Notifications?', es: '¿Qué hay en Notifications?', ar: 'ماذا يوجد في Notifications؟' },
+        a: {
+          en: 'Tap the bell at the top of Home, Slots, Reports or More, or More → Notifications. It lists what happened in the store, newest first: closes, shift closes, shipments, changes like a reopened close, and more. You only see what your access allows. Tap one to open its page.\nNotifications clear after 60 days.',
+          es: 'Toque la campana arriba en Home, Slots, Reports o More, o More → Notifications. Muestra lo que pasó en la tienda, lo más nuevo primero: cierres, cierres de turno, envíos, cambios como un cierre reabierto, y más. Solo ve lo que su acceso permite. Toque uno para abrir su página.\nLas notificaciones se borran después de 60 días.',
+          ar: 'اضغط الجرس أعلى Home أو Slots أو Reports أو More، أو More ← Notifications. تعرض ما حدث في المتجر، الأحدث أولاً: الإغلاقات، وإغلاقات الورديات، والشحنات، والتغييرات مثل إعادة فتح إغلاق، وغيرها. ترى فقط ما تسمح به صلاحياتك. اضغط على أي منها لفتح صفحته.\nتُحذف الإشعارات بعد 60 يوماً.',
+        },
+      },
+      {
+        id: 'notif-read', who: 'everyone', backend: 'supabase',
+        q: { en: 'How do I mark notifications as read?', es: '¿Cómo marco las notificaciones como leídas?', ar: 'كيف أجعل الإشعارات مقروءة؟' },
+        a: {
+          en: 'Tapping one marks it read. Mark All as Read marks them all. Unread shows only the new ones; the number on the bell counts them.',
+          es: 'Al tocar una, queda leída. Mark All as Read las marca todas. Unread muestra solo las nuevas; el número en la campana las cuenta.',
+          ar: 'الضغط على إشعار يجعله مقروءاً. Mark All as Read يجعلها كلها مقروءة. Unread يعرض الجديدة فقط، والرقم على الجرس يعدّها.',
+        },
+      },
+      {
+        id: 'notif-settings', who: 'everyone', backend: 'supabase', go: 'notification-settings.html',
+        q: { en: 'Can I turn some notifications off?', es: '¿Puedo apagar algunas notificaciones?', ar: 'هل يمكنني إيقاف بعض الإشعارات؟' },
+        a: {
+          en: 'Yes. In Notifications, tap the gear. Each switch is yours only, for this store. Off stops the phone alert; it still shows in Notifications. Phone alerts come with the store apps, so your choices are saved for then.\nQuiet Hours (11 PM to 7 AM to start) keeps the phone quiet at night. Tap it to change the hours or turn it off.',
+          es: 'Sí. En Notifications, toque el engrane. Cada interruptor es solo suyo, para esta tienda. Apagado detiene la alerta del teléfono; igual aparece en Notifications. Las alertas del teléfono llegan con las apps de las tiendas de apps, así que sus opciones quedan guardadas para entonces.\nQuiet Hours (de 11 PM a 7 AM al empezar) mantiene el teléfono en silencio de noche. Tóquelo para cambiar las horas o apagarlo.',
+          ar: 'نعم. في Notifications، اضغط رمز الترس. كل مفتاح خاص بك وحدك، لهذا المتجر. الإيقاف يمنع تنبيه الهاتف فقط، ويبقى الإشعار ظاهراً في Notifications. تنبيهات الهاتف تأتي مع تطبيقات المتاجر، لذا تُحفظ اختياراتك لذلك الوقت.\nQuiet Hours (من 11 مساءً إلى 7 صباحاً في البداية) تُبقي الهاتف هادئاً ليلاً. اضغطها لتغيير الساعات أو إيقافها.',
+        },
+      },
+      {
+        id: 'notif-close-not-sent', who: 'everyone', backend: 'supabase',
+        q: { en: 'What does Close Not Sent mean?', es: '¿Qué significa Close Not Sent?', ar: 'ماذا يعني Close Not Sent؟' },
+        a: {
+          en: 'A close or shift close was scanned on a phone but couldn\'t be sent that day, so it wasn\'t saved. The owner and the person who scanned it both see it. Open Close Day (or Close My Shift) and scan again.',
+          es: 'Un cierre o cierre de turno se escaneó en un teléfono pero no se pudo enviar ese día, así que no se guardó. Lo ven el dueño y la persona que lo escaneó. Abra Close Day (o Close My Shift) y escanee de nuevo.',
+          ar: 'تم مسح إغلاق أو إغلاق وردية على هاتف لكن لم يُرسَل في ذلك اليوم، فلم يُحفظ. يراه المالك والشخص الذي قام بالمسح. افتح Close Day (أو Close My Shift) وامسح من جديد.',
+        },
+      },
+    ],
+  },
+  {
     // Subscriptions (2026-11-20, step 2): shown once the store has a plan (plans: true). No prices here: employees read it.
     id: 'plans',
     title: { en: 'Your Plan', es: 'Tu plan', ar: 'خطتك' },

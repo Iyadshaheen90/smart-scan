@@ -163,6 +163,18 @@ Frontend (`src/`, plain HTML + JS, no build):
   Plans; employee: ask the owner) and empties the error's message so the page's own `.message` stays hidden.
   Home's `#planBanner` (`drawPlanBanner`): trial ending (≤ 3 days), payment problem, ending, ended (employees: ended
   only). More's `#subRow`. FAQ section `plans` (`plans: true` = only with a plan). Test: `test/browser/plans-pages.js`.
+- `notifications.html` Notifications (database only; everyone; migration 0036, part 1 built 2026-12-02; screens approved
+  2026-11-20, design `~/.claude/plans/smart-scan-notifications-design.md`): `listNotifications` gives { id, kind, data,
+  date, time, unread }; the page writes the words per kind (`KINDS`: icon, tone, title, one line, the page it opens;
+  an unknown kind is skipped, so part 2's kinds need a `KINDS` entry). Today / Yesterday / Earlier, All / Unread, Mark All
+  as Read (`markNotificationsRead { all }`), a tap marks it read (`{ ids }`) then opens its page. Header gear
+  (`data-gear` in nav.js) → `notification-settings.html`: the person's switches (`notificationSettings.switches`; Trial and
+  Billing only with `session.subscription`), each saves at once (`saveNotificationSettings { off }`), Hide Dollar Amounts
+  (owner), Quiet Hours pop-up. **The bell** (nav.js `showsBell`, `refreshBell`): left of the name pill on Home, Reports,
+  More and the employee's Slots (never beside a back pill), count from `notificationCount` (last count per store kept
+  in sessionStorage, "9+"). More → Account → Notifications (`db-only`). Events the page tells the server (`tellServer`
+  in api.js): Close Not Sent on a `wrong_day` refusal (sendPendingClose, close.html submitShift), Theft Report Sent
+  when the report is shared, copied or printed (once per report). Test: test/browser/notifications.js.
 - `restock.html` Ready to Restock (Pro; database only; owner + Load packs; owner 2026-11-16): `restockList` rows
   (`[data-slot="b-s"]`) = empty slots whose last game has packs in the back, with the oldest (`oldestPackWords` in
   api.js) and "N in Back"; a row opens `activate.html?from=restock`. Shown from Home `#restockCard` and Slots

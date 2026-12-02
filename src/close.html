@@ -570,6 +570,8 @@
         renderShiftDone(shift);
         window.scrollTo({ top: 0 });
       } catch (err) {
+        // Scanned on an earlier day and refused: the owner and this person get Shift Close Not Sent.
+        if (err.code === 'wrong_day') tellServer('closeNotSent', { date: status.today, shift: true });
         const why = err.code === 'network' ? "Can't reach the server. Your scans are saved on this phone. Try again."
           : `Not saved: ${err.message}`;
         showMessage($('submitMessage'), why);

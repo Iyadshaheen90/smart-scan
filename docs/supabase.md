@@ -149,6 +149,17 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   (it's older than the last remote one). Migrations pushed together share one connection, so a `pg_temp` helper must be
   `create or replace` (0035 failed once on prod over that).
   Parity tests now match refusals by code only (`test/parity/harness.js`).
+- **Notification center part 1 (migration 0036, 2026-12-02):** `app.notifications` (kind, audience: 'owner' |
+  'everyone' | 'perm:<permission>' | 'user:<lower username>', data, by_user; 60 days), `app.notification_reads`,
+  `app.notification_settings` (per person per store: off[], hide_dollars, quiet hours 23-7). `app.notify(kind,
+  audience, data)` adds `by` and marks it read for whoever did it; Pro kinds (theft_report_sent, ready_to_restock,
+  settling) only in a Pro store. Made in: submit_close (day_closed), reopen_close (close_reopened), submit_shift_close
+  (shift_closed), delete_shift_close (shift_close_deleted), undo_activate_several (undo_all), save_back_stock shipment
+  (shipment_received, owner + Receive shipments, value = packs x tickets x price), leave_store (employee_left), my_stores
+  first sign-in (employee_joined), service_set_problem_status (problem_report, to the sender); the page tells
+  theft_report_sent and close_not_sent. Read: list_notifications, notification_count, mark_notifications_read,
+  notification_settings, save_notification_settings. Employees get no `dollars`. Anchors don't overlap 0033's (checked on
+  prod). Part 2 (timed: day_not_closed, ready_to_restock, running_low, settling, weekly_summary) needs a scheduler.
 - **Subscriptions step 1 (migration 0033; DEV ONLY until after the Dec 1 cutover settles; design:
   `~/.claude/plans/smart-scan-subscriptions-design.md`):** `app.store_subscriptions` (one row per store, set only with
   the service key: `service_set_subscription`), `app.store_access(store)` = pro | basic | read_only (comp = Pro;

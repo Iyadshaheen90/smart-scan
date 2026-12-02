@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1010">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Smart Scan">
+<title>Smart Scan — Notifications</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Notification center (database only; owner 2026-11-16, screens approved 2026-11-20, part 1 built 2026-12-02):
+       what happened in the store, newest first, grouped Today / Yesterday / Earlier. Each person sees only what their
+       access allows (employees never see dollars: the server takes them out). Tapping one marks it read and opens its
+       page. The words are made here from each notification's numbers (listNotifications). -->
+  <header class="app-header" data-title="Notifications" data-back="index.html" data-back-label="Home"
+    data-gear="notification-settings.html" data-gear-label="Notification Settings"></header>
+  <div id="notOnDatabase" class="card hidden">Notifications come with the database.</div>
+
+  <div id="page" class="hidden">
+    <div class="notif-bar">
+      <button type="button" class="notif-filter active" data-filter="all">All</button>
+      <button type="button" class="notif-filter" data-filter="unread">Unread<span class="notif-unread hidden" id="unreadCount"></span></button>
+      <button type="button" class="notif-mark" id="markAll" disabled>Mark All as Read</button>
+    </div>
+    <div id="message" class="message"></div>
+    <div class="notif-list" id="list"></div>
+    <div class="notif-empty hidden" id="empty">
+      <span class="notif-empty-icon" data-icon="bell"></span>
+      <strong>You're All Caught Up</strong>
+      <span id="emptyText">New notifications show here.</span>
+    </div>
+    <p class="notif-foot">Notifications clear after 60 days.</p>
+  </div>
+
+  <nav class="tabbar" data-active="home"></nav>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="icons.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const session = requireLogin();
+    const $ = (id) => document.getElementById(id);
+    let items = [];
+    let filter = 'all';
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    const money = (n) => `$${Math.round(Number(n) || 0).toLocaleString('en-US')}`;
+    const plural = (n, word) => `${Number(n) || 0} ${word}${Number(n) === 1 ? '' : 's'}`;
+    // "2026-12-01" → "Dec 1"
+    const dayWords = (ymd) => new Date(`${ymd}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const line = (...parts) => parts.filter((p) => p != null && p !== '').join(' · ');
+    const by = (d) => (d.by ? `by ${d.by}` : null);
+    const PROBLEM_STATUS = { received: 'Received', working: 'Working on It', fixed: 'Fixed' };
+
+    // Each kind: its icon, color (accent good, amber needs doing, danger missed), title, one line, and the page it opens.
+    const KINDS = {
+      day_closed: (d, n) => ({ icon: 'check', tone: 'accent', title: 'Day Closed', href: 'reports.html',
+        line: line(d.date !== n.date ? dayWords(d.date) : null, d.dollars != null ? money(d.dollars) : plural(d.tickets, 'ticket'), by(d), d.at) }),
+      close_reopened: (d) => ({ icon: 'undo', title: 'Close Reopened', href: 'close.html', line: line(dayWords(d.date), by(d)) }),
+      shift_closed: (d) => ({ icon: 'shift', title: 'Shift Closed', href: 'shifts.html',
+        line: line(d.who, d.at, d.dollars != null ? money(d.dollars) : plural(d.tickets, 'ticket')) }),
+      shift_close_deleted: (d) => ({ icon: 'trash', title: d.count > 1 ? 'Shift Closes Deleted' : 'Shift Close Deleted', href: 'shifts.html',
+        line: d.count > 1 ? line(`${d.count} shift closes`, by(d)) : line(d.who, d.date ? dayWords(d.date) : null, by(d)) }),
+      undo_all: (d) => ({ icon: 'undo', title: 'Activations Undone', href: 'slots.html', line: line(plural(d.slots, 'slot'), by(d)) }),
+      shipment_received: (d) => ({ icon: 'truck', tone: 'accent', title: 'Shipment Received',
+        href: session.role === 'owner' ? 'shipments.html' : 'backstock.html?mode=shipment',
+        line: line(plural(d.packs, 'pack'), d.dollars != null ? money(d.dollars) : null, by(d)) }),
+      employee_joined: (d) => ({ icon: 'users', tone: 'accent', title: 'Employee Joined', href: 'users.html', line: `${d.by} signed in` }),
+      employee_left: (d) => ({ icon: 'users', title: 'Employee Left', href: 'users.html', line: `${d.who} left the store` }),
+      problem_report: (d) => ({ icon: 'bug', tone: d.status === 'fixed' ? 'accent' : '', title: 'Problem Report Updated',
+        href: 'report.html?tab=mine', line: line(`Report #${d.number}`, PROBLEM_STATUS[d.status]) }),
+      theft_report_sent: (d) => ({ icon: 'theft', tone: 'danger', title: 'Theft Report Sent', href: 'theft-report.html',
+        line: line(d.packs != null ? plural(d.packs, 'pack') : null, by(d)) }),
+      close_not_sent: (d) => ({ icon: 'clock', tone: 'danger', title: d.shift ? 'Shift Close Not Sent' : 'Close Not Sent',
+        href: d.shift ? 'close.html?shift=1' : 'close.html', line: line(dayWords(d.date), d.by ? `${d.by}'s phone` : null, 'Scan again') }),
+    };
+
+    function yesterdayOf(ymd) {
+      const d = new Date(`${ymd}T12:00:00`);
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function row(n) {
+      const k = KINDS[n.kind](n.data || {}, n);
+      const button = el('button', `group-row notif-row${n.unread ? ' unread' : ''}`);
+      button.type = 'button';
+      button.dataset.id = n.id;
+      button.dataset.kind = n.kind;
+      const icon = el('span', `row-icon${k.tone ? ` ${k.tone}` : ''}`);
+      icon.dataset.icon = k.icon;
+      const text = el('span', 'row-text');
+      const main = el('span', 'row-main');
+      main.append(el('span', 'row-title', k.title), el('span', 'row-sub', k.line));
+      const side = el('span', 'notif-side', n.date === storeToday() || n.date === yesterdayOf(storeToday()) ? n.time : dayWords(n.date));
+      if (n.unread) side.append(el('span', 'notif-dot'));
+      text.append(main, side);
+      button.append(icon, text);
+      button.addEventListener('click', () => open(n, k.href));
+      return button;
+    }
+
+    function draw() {
+      const unread = items.filter((n) => n.unread).length;
+      $('unreadCount').textContent = unread;
+      $('unreadCount').classList.toggle('hidden', !unread);
+      $('markAll').disabled = !unread;
+      document.querySelectorAll('.notif-filter').forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+      noteUnread(unread);
+      const today = storeToday();
+      const yesterday = yesterdayOf(today);
+      const shown = items.filter((n) => KINDS[n.kind] && (filter === 'all' || n.unread));
+      const groups = [['Today', (n) => n.date === today], ['Yesterday', (n) => n.date === yesterday],
+        ['Earlier', (n) => n.date !== today && n.date !== yesterday]];
+      $('list').replaceChildren(...groups.map(([label, test]) => {
+        const these = shown.filter(test);
+        if (!these.length) return null;
+        const block = el('div', 'group-block');
+        const group = el('div', 'group');
+        group.append(...these.map(row));
+        block.append(el('div', 'group-label', label), group);
+        return block;
+      }).filter(Boolean));
+      fillIcons($('list'));
+      $('empty').classList.toggle('hidden', shown.length > 0);
+      $('emptyText').textContent = filter === 'unread' && items.length ? 'No unread notifications.' : 'New notifications show here.';
+    }
+
+    // Read first, then its page (a failed mark doesn't stop the page from opening).
+    async function open(n, href) {
+      if (n.unread) {
+        n.unread = false;
+        try { await api('markNotificationsRead', { ids: [n.id] }, { quiet: true }); } catch (e) {}
+      }
+      location.href = href;
+    }
+
+    $('markAll').addEventListener('click', async () => {
+      try {
+        await whileBusy($('markAll'), 'Marking…', () => api('markNotificationsRead', { all: true }));
+        items.forEach((n) => { n.unread = false; });
+        draw();
+      } catch (err) {
+        showMessage($('message'), err.message);
+      }
+    });
+    document.querySelectorAll('.notif-filter').forEach((b) => b.addEventListener('click', () => {
+      filter = b.dataset.filter;
+      draw();
+    }));
+
+    async function load() {
+      try {
+        const answer = await api('listNotifications');
+        items = answer.items || [];
+        $('page').classList.remove('hidden');
+        draw();
+      } catch (err) {
+        $('page').classList.remove('hidden');
+        showLoadError($('message'), err, load);
+      }
+    }
+
+    if (session) {
+      fillIcons();
+      if (!USE_DATABASE) $('notOnDatabase').classList.remove('hidden');
+      else load();
+    }
+  </script>
+</body>
+</html>

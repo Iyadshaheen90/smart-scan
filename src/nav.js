@@ -57,10 +57,52 @@ function renderHeader(el, session) {
   // mistake (PHONE_ON_DATABASE in api.js).
   const onDatabase = typeof PHONE_ON_DATABASE !== 'undefined' && PHONE_ON_DATABASE;
   const dbChip = onDatabase ? '<span class="chip amber db-chip">Database</span>' : '';
-  const title = help || dbChip ? `<div class="title-row">${h1}${dbChip}${help}</div>` : h1;
+  // data-gear="page.html": a round settings button at the end of the title's row (Notifications → its settings).
+  const gear = el.dataset.gear
+    ? `<a class="gear-link" href="${navEscape(el.dataset.gear)}" aria-label="${navEscape(el.dataset.gearLabel || 'Settings')}">${icon('gear')}</a>`
+    : '';
+  const title = help || dbChip || gear ? `<div class="title-row">${h1}${dbChip}${help}${gear}</div>` : h1;
+  // The notification bell sits just left of the name pill, on the tab pages only (never with a back pill).
+  const bell = !back && showsBell(session)
+    ? `<a class="bell" id="bell" href="notifications.html" aria-label="Notifications">${icon('bell')}<span class="bell-count hidden" id="bellCount"></span></a>`
+    : '';
   // With a back pill, it and the name pill share the top row (level with each other) and the title goes under them.
   el.classList.toggle('with-back', Boolean(back));
-  el.innerHTML = back ? `${top}${pill}${title}` : `<div>${top}${title}</div>${pill}`;
+  el.innerHTML = back ? `${top}${pill}${title}`
+    : bell ? `<div>${top}${title}</div><div class="header-actions">${bell}${pill}</div>` : `<div>${top}${title}</div>${pill}`;
+}
+
+// ---- Notification center (database only; owner 2026-11-20): the bell and its unread count ----
+const BELL_PAGES = ['index.html', 'slots.html', 'reports.html', 'more.html'];
+function showsBell(session) {
+  const page = location.pathname.split('/').pop() || 'index.html';
+  return Boolean(session && session.username && session.storeId) && typeof USE_DATABASE !== 'undefined' && USE_DATABASE
+    && BELL_PAGES.includes(page);
+}
+// The last count shows at once (kept per store on this phone), then the server's.
+const UNREAD_KEY = 'smartScanUnread';
+function drawBellCount(n) {
+  const badge = document.getElementById('bellCount');
+  const bell = document.getElementById('bell');
+  if (!badge || !bell) return;
+  const count = Math.max(0, Number(n) || 0);
+  badge.textContent = count > 9 ? '9+' : String(count);
+  badge.classList.toggle('hidden', count === 0);
+  bell.setAttribute('aria-label', count ? `Notifications, ${count} new` : 'Notifications');
+}
+function noteUnread(n) {
+  const session = getSession();
+  try { if (session) sessionStorage.setItem(`${UNREAD_KEY}:${session.storeId}`, String(n)); } catch (e) {}
+  drawBellCount(n);
+}
+async function refreshBell() {
+  const session = getSession();
+  if (!document.getElementById('bell') || !session) return;
+  try { drawBellCount(sessionStorage.getItem(`${UNREAD_KEY}:${session.storeId}`)); } catch (e) {}
+  try {
+    const answer = await api('notificationCount', {}, { quiet: true });
+    noteUnread(answer.unread);
+  } catch (e) {}
 }
 
 // The box buttons (Slots, Activate Several's slot picker): one per box the store has, from its slots. A store with
@@ -208,4 +250,5 @@ function drawPlanBanner(el, sub) {
   if (session && session.username) document.querySelectorAll('nav.tabbar').forEach((el) => renderTabBar(el, session));
   addPasswordEyes();
   fillIcons();
+  refreshBell();
 })();

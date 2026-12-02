@@ -378,18 +378,29 @@
     }));
     $('makeBtn').addEventListener('click', load);
 
+    // The owner gets Theft Report Sent (notification center), once per report made.
+    function reportSent() {
+      if (!report || report.told) return;
+      report.told = true;
+      tellServer('theftReportSent', { packs: report.live.packs + (report.back ? report.back.packs : 0) });
+    }
+
     // iPhone share sheet (Mail, Messages…); where there isn't one, copy the text instead.
     $('shareBtn').addEventListener('click', async () => {
       if (!report) return;
       const text = reportText(report);
       if (navigator.share) {
-        try { await navigator.share({ title: 'Theft Report', text }); } catch (err) {
+        try {
+          await navigator.share({ title: 'Theft Report', text });
+          reportSent();
+        } catch (err) {
           if (err.name !== 'AbortError') showMessage($('shareMessage'), `Couldn't share: ${err.message}`);
         }
         return;
       }
       try {
         await navigator.clipboard.writeText(text);
+        reportSent();
         showMessage($('shareMessage'), 'Copied.', 'ok');
       } catch (err) {
         showMessage($('shareMessage'), 'Couldn\'t copy. Use Print / Save PDF.');
@@ -401,11 +412,15 @@
       if (!report) return;
       const file = new File([reportPdf(report)], `Theft Report ${report.madeAt.slice(0, 10)}.pdf`, { type: 'application/pdf' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'Theft Report' }); } catch (err) {
+        try {
+          await navigator.share({ files: [file], title: 'Theft Report' });
+          reportSent();
+        } catch (err) {
           if (err.name !== 'AbortError') showMessage($('shareMessage'), `Couldn't share the PDF: ${err.message}`);
         }
         return;
       }
+      reportSent();
       window.print();
     });
   </script>
