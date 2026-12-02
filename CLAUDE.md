@@ -27,8 +27,8 @@ Apps Script + Google Sheets backend is locked as a read-only archive (`unlock` +
   on the slot page, a warning right at the scan for another game or a newer pack (`#scanWarn`; Activate Several
   shows Use This Pack Anyway). Pro features check `app.has_pro` (prod: true for every store; dev: migration 0033's
   `store_access()`, subscriptions step 1). Details: `docs/supabase.md`, `docs/business-rules.md`.
-- **Subscriptions:** step 1 (migration 0033, **dev only until the cutover settles**; never a blanket prod `db push`
-  before then): read-only is in `app.lock_store()`; a save a read-only store must still allow calls
+- **Subscriptions:** step 1 (migration 0033, **dev only; owner 2026-12-02: later**; never a blanket prod `db push`:
+  prod has 0034-0037 without it, so each prod push sets 0033 aside, and 0033 itself goes with `--include-all`): read-only is in `app.lock_store()`; a save a read-only store must still allow calls
   `app.lock_store_any()` instead. Step 2 pages are live but show only when the session has `subscription`:
   `plans.html`, `subscription.html`, the Upgrade to Pro pop-up (`showPlanPopup`; a page's own background call to a
   Pro-only action passes `api(action, params, { quiet: true })`: no pop-up), Home `#planBanner`; buying isn't
@@ -116,6 +116,7 @@ npx @google/clasp update-deployment AKfycbynoVRwuSj_n5VLMy4R3ZtfaPY4PMIzV0yrjCW-
 git push origin main                      # publishes the pages (GitHub Pages, ~1 min)
 ```
 After any migration: `node scripts/db-audit.js` (dev; `--prod` for the live one) must print "Nothing out of place".
+Auto mode blocks `db push` (dev too): give the owner the command to run with `!`; dry-run (`--dry-run`) first for prod.
 Dev (Free) is kept from pausing by `.github/workflows/dev-keep-awake.yml` (daily); this Mac's GitHub token can't push
 workflow files, so the owner edits them on github.com. Supabase: this folder stays linked to the **dev** project; every **prod** command names `--project-ref` (see
 docs/supabase.md), and prod changes need the owner's OK like any live deploy.
