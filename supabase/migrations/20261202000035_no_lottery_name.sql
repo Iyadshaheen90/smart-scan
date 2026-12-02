@@ -4,7 +4,7 @@
 -- Same patch-in-place pattern as 0033 / 0034; the anchors don't overlap 0033's, so the order doesn't matter.
 grant create on schema app, public to smart_scan_api;
 
-create function pg_temp.patch(fn regprocedure, old text, new text, times integer default 1) returns void
+create or replace function pg_temp.patch(fn regprocedure, old text, new text, times integer default 1) returns void
 language plpgsql as $$
 declare def text := pg_get_functiondef(fn); n integer;
 begin

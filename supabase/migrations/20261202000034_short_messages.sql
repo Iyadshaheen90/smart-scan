@@ -7,7 +7,7 @@
 -- 0033, so this migration gives the same result before or after it (prod gets this one first: 0033 waits).
 grant create on schema app, public to smart_scan_api;
 
-create function pg_temp.patch(fn regprocedure, old text, new text, times integer default 1) returns void
+create or replace function pg_temp.patch(fn regprocedure, old text, new text, times integer default 1) returns void
 language plpgsql as $$
 declare def text := pg_get_functiondef(fn); n integer;
 begin

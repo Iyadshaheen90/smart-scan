@@ -145,7 +145,9 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   name out of slot_json's comment and the retailer secret's description (owner, legal). **Prod gets 0034-0035 before
   0033:** push them with
   `db push --project-ref ulxiphcgningbjgrvdui` after moving 0033 out of `supabase/migrations/` for that one command
-  (put it back after); when 0033 goes to prod later, `db push --include-all` (it's older than the last remote one).
+  (put it back after). DONE on prod 2026-12-02 (audit clean). When 0033 goes to prod later: `db push --include-all`
+  (it's older than the last remote one). Migrations pushed together share one connection, so a `pg_temp` helper must be
+  `create or replace` (0035 failed once on prod over that).
   Parity tests now match refusals by code only (`test/parity/harness.js`).
 - **Subscriptions step 1 (migration 0033; DEV ONLY until after the Dec 1 cutover settles; design:
   `~/.claude/plans/smart-scan-subscriptions-design.md`):** `app.store_subscriptions` (one row per store, set only with
