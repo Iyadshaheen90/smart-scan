@@ -68,8 +68,8 @@ this before any cutover work. The review behind it: `docs/db-review-2026-11.md`.
 ## Dec 1
 
 - [x] (done 2026-12-01; sam reset the password first) First employee of the day opens the app twice and signs in with their email or username + the password they chose (a new phone also asks for the Store ID; the owner finds it in More → Store Info).
-- [ ] After the first shift close and that night's Close Day, the owner checks the numbers against the lottery
-      terminal as usual.
+- [x] (done 2026-12-02: numbers match) After the first shift close and that night's Close Day, the owner checks the
+      numbers against the lottery terminal as usual.
 - [x] ~~"Scan the back"~~ not needed (owner 2026-12-01): never built; the imported packs stay counted per game without numbers and run out on their own. New shipments are scanned by pack number. Don't re-scan old packs as a shipment (it would count in the month's "Shipments in").
 - [ ] Keep the sheets as they are (read-only archive). Leave the "moved" lock on.
 
