@@ -5,7 +5,7 @@
 //   const p = await parity({ today: '2026-10-06' });
 //   await p.seed({ slots, games, packs, closes });       // the same starting rows on both sides
 //   await p.both('o', 'listSlots');                       // asserts the answers match, returns the Sheets one
-//   await p.both('sara', 'activatePack', { box: 1, … }); // errors must match too (code and message)
+//   await p.both('sara', 'activatePack', { box: 1, … }); // errors must match too (by code)
 //   await p.setClock('2026-10-07', '22:50:00');
 //   await p.done();                                       // deletes the test store and users
 //
@@ -201,6 +201,9 @@ async function parity({ today, time = '12:00:00' }) {
         assert.equal(actual.data.subscription.access, 'pro', 'a test store is comp (Pro)');
         delete actual.data.subscription;
       }
+      // Since Sheets was retired (2026-11-30) the database's messages are shorter (migration 0034): a refusal must
+      // match by code; its wording is the database's own.
+      if (actual && actual.ok === false && expected && expected.ok === false) delete actual.error, delete expected.error;
       assert.deepEqual(normalize(actual), normalize(expected), `step ${steps}: ${who} ${action} ${JSON.stringify(req)}`);
       if (!expected.ok) return expected;
       return expected.data;

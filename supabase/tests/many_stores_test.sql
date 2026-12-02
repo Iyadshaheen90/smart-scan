@@ -150,7 +150,7 @@ begin
     assert false, 'more packs than slots';
   exception when sqlstate 'P0001' then
     get stacked diagnostics h = pg_exception_hint, m = message_text;
-    assert h = 'bad_request' and m like '%at most 3 at once%', m;
+    assert h = 'bad_request' and m like '%at most 3 packs at once%', m;
   end;
 
   -- A pack goes into slot 3; the store works like any other.

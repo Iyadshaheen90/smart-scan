@@ -98,7 +98,7 @@ begin
     assert false, 'the sheets'' packs are older';
   exception when sqlstate 'P0001' then
     get stacked diagnostics h = pg_exception_hint, msg = message_text;
-    assert h = 'not_oldest' and msg = 'Game 4444 has older packs in the back (from before pack numbers were kept). Use pack 4444-0000009 anyway?', msg;
+    assert h = 'not_oldest' and msg = 'Game 4444 has older packs in the back. Use pack 4444-0000009 anyway?', msg;
   end;
   -- A pack the database doesn't know (one of the sheets' packs) never asks.
   r := public.activate_pack(s, '{"box": 1, "slot": 5, "gameNumber": "4444", "packNumber": "0000002", "ticketNumber": 79}');
