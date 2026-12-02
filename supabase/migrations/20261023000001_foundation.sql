@@ -92,7 +92,7 @@ create table app.games (
   game_number text not null,
   price numeric(6, 2) not null check (price > 0),
   tickets_per_pack integer not null check (tickets_per_pack > 0),
-  -- The owner marked it ended (CA Lottery stopped it); cleared if a pack of it comes back.
+  -- The owner marked it ended (the lottery stopped it); cleared if a pack of it comes back.
   ended_on date,
   -- Sealed packs in the back whose pack numbers were never scanned (the sheets kept counts only). Taken first when a
   -- pack is activated or sold whole without being in the back by number; the one-time "scan the back" at cutover

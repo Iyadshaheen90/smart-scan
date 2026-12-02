@@ -78,7 +78,7 @@ that applies to almost every change belongs below.
 - **Wording:** Title Case for titles, buttons, labels, tabs, chips; sentences stay sentence case.
 - **Back pills only through the header** (`data-back` / `data-back-label`); the name pill always stays top right.
 - **Third-party tool:** never claim lottery approval; no game names, lottery logos or ticket pictures anywhere; screens
-  say "the lottery", never "CA Lottery".
+  say "the lottery", never the state lottery's name (owner 2026-12-01, legal; not even in code comments).
 - **Employees never see dollars** (server strips them; pages hide them; also in Help & FAQ).
 - **Every action needs a way back** (the owner tests by making mistakes). See "Mistake recovery" in business-rules.
 - **Help & FAQ:** when a feature, button name or rule changes, update its answer in `faq.js` in all three languages.

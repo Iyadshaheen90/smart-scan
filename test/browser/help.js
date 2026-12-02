@@ -39,7 +39,7 @@ function checkData() {
       }
       assert.ok([undefined, 'sheets', 'supabase'].includes(item.backend), `${key} backend`);
       if (item.go) assert.ok(fs.existsSync(path.join(SRC, item.go.split('?')[0])), `${key}: ${item.go} exists`);
-      for (const l of LANGS) assert.ok(!/CA Lottery/i.test(item.q[l] + item.a[l]), `${key}: no CA Lottery`);
+      for (const l of LANGS) assert.ok(!/\b(CA|California)( State)? Lottery\b/i.test(item.q[l] + item.a[l]), `${key}: no state lottery name`);
     }
   }
   for (const p of PERMISSIONS) assert.ok(covered.has(p), `a question for ${p}`);

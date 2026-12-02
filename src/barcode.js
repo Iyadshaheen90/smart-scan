@@ -1,4 +1,4 @@
-// Parses the barcode on the back of a California Lottery scratcher ticket
+// Parses the barcode on the back of a lottery scratcher ticket
 // (under "SCAN FRONT BARCODE FOR VALIDATION AND 2ND CHANCE ENTRY").
 //
 // Printed:  GGGG-PPPPPPP-C-TTT          e.g. 1747-1263622-4-075

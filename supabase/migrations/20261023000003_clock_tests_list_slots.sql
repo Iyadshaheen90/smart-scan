@@ -78,7 +78,7 @@ create or replace function app.slot_json(s app.slots, today date) returns jsonb 
       'standardPackSize', app.standard_pack_size(p.price)) end,
     'endedToday', case when p.id is null and e.id is not null
       then jsonb_build_object('packKey', e.game_number || '-' || e.pack_number, 'reason', e.end_reason) end,
-    -- An empty slot most likely gets another pack of its last game; none for a game CA Lottery has ended.
+    -- An empty slot most likely gets another pack of its last game; none for a game the lottery has ended.
     'lastGame', case when p.id is null and s.last_game_number is not null and lg.ended_on is null
       then jsonb_build_object('gameNumber', s.last_game_number, 'packsInBack', app.packs_in_back(s.last_game_number)) end)
   from (select 1) one

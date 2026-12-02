@@ -179,7 +179,7 @@ begin
   return jsonb_build_object('before', before, 'after', after, 'backStock', app.back_stock_json(true));
 end $$;
 
--- Owner: hides a game CA Lottery stopped, once none is left in the back or a slot.
+-- Owner: hides a game the lottery stopped, once none is left in the back or a slot.
 create or replace function public.end_game(p_store uuid, req jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare game text := coalesce(nullif(req ->> 'gameNumber', ''), ''); g app.games; packs integer; places text;

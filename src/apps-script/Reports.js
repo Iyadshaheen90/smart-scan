@@ -74,7 +74,7 @@ function reportsPage() {
 }
 
 // --- Theft Report (owner, or an employee with theft_report; owner's request 2026-10-23) ---
-// After a theft the store tells CA Lottery which tickets to stop: every pack's game, pack number and the
+// After a theft the store tells the lottery which tickets to stop: every pack's game, pack number and the
 // range of tickets still unsold at the last known count. Nothing here writes, and it's always read fresh.
 // - live: each pack in a slot, by box and slot. Its unsold tickets run from 000 to its top ticket when
 //   descending (top + 1 tickets), or from the top ticket to the last one when ascending. The top ticket is

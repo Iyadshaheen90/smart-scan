@@ -1,6 +1,6 @@
 // Third-party disclaimer (owner 2026-10-26, for the App Store and Google Play): Smart Scan is not a lottery app. Sign In
 // shows the disclaimer in small print; More → About Smart Scan (everyone) shows it in a pop-up; no page says
-// "CA Lottery" (the Theft Report footer is checked in theft-report.js).
+// the state lottery's name (the Theft Report footer is checked in theft-report.js).
 // Run: node test/browser/disclaimer.js   (SHOTS=dir saves screenshots)
 const assert = require('assert/strict');
 const fs = require('fs');
@@ -8,17 +8,18 @@ const path = require('path');
 const { openApp, sleep } = require('./harness');
 
 const DISCLAIMER = 'Smart Scan is an independent bookkeeping tool for retailers. It is not affiliated with, endorsed by'
-  + ' or approved by the California State Lottery or any other lottery. It does not sell tickets or offer any game.';
+  + ' or approved by any lottery. It does not sell tickets or offer any game.';
+const LOTTERY_NAME = /\b(CA|California)( State)? Lottery\b/i;
 const text = (page, sel) => page.$eval(sel, (el) => el.innerText.replace(/\s+/g, ' ').trim());
 const open = (page) => page.$eval('#aboutDialog', (el) => !el.classList.contains('hidden'));
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const shot = (page, name) => process.env.SHOTS && page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true });
 
 (async () => {
-  // No page or script in src/ (not the backend's comments) names "CA Lottery".
+  // No page or script in src/ (not the backend's comments) names the state lottery (owner 2026-12-01, legal).
   const src = path.join(__dirname, '../../src');
   for (const name of fs.readdirSync(src).filter((f) => /\.(html|js|css|webmanifest)$/.test(f))) {
-    assert.ok(!fs.readFileSync(path.join(src, name), 'utf8').includes('CA Lottery'), `${name} says CA Lottery`);
+    assert.ok(!LOTTERY_NAME.test(fs.readFileSync(path.join(src, name), 'utf8')), `${name} names the state lottery`);
   }
 
   // Sign In: the disclaimer under the form.

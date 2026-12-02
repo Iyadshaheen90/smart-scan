@@ -72,7 +72,7 @@ node test/browser/activation-date.js      # slot page Activation Date: owner onl
 node test/parity/activation-date.js       # setActivationDate on Sheets vs Supabase: owner only, date checks, days, that night's close unchanged
 node test/import-check.js                 # the import end to end: 2 made-up months on Sheets → export → rebuilt months answer the same → rows → dev test store → 23 reads the same
 node test/browser/splash.js               # launch screen: letter order + cursor, barcode opens with the beam, waits for Home's numbers, 8 s limit, once per open, Sign In, Home signed out / expired passes on without drawing, small phone, reduced motion
-node test/browser/disclaimer.js           # third-party disclaimer: Sign In small print, More → About (owner + employee), no "CA Lottery" in src pages
+node test/browser/disclaimer.js           # third-party disclaimer: Sign In small print, More → About (owner + employee), no state lottery name in src pages
 node test/browser/auth-look.js           # Sign In look, eye on password fields (not a submit), password checklist ticks, Change My Password back to More and saves
 node test/browser/more.js                # More tab: profile card, Store/Support/Account groups per role, dividers, version, long names fit
 node test/browser/help.js                # Help & FAQ: faq.js data (3 languages, who, permissions covered, go pages, no $ for employees, data-help sections), owner/employee views, search, languages + RTL, ? buttons + back pill

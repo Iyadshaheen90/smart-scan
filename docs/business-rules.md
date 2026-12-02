@@ -66,7 +66,7 @@ may use it anyway. Owner and Load packs only.
 - **Days since activation** (owner only, Slots page only; owner's choice 2026-09-27): each live slot shows a yellow
   "Activated Today" / "N Days" under its green "N Left" (`listSlots` → `pack.daysActive`, from
   `SlotState.activation_date` to `todayLabel()`; day 0 = activation day). From day 50 (`OLD_PACK_DAYS`, api.js) a yellow `!`
-  badge sits on the slot card's top-left corner (not before the name, so the name isn't indented; owner 2026-09-30): CA Lottery settles (charges the store for) a pack 50–60 days after activation, so old
+  badge sits on the slot card's top-left corner (not before the name, so the name isn't indented; owner 2026-09-30): the lottery settles (charges the store for) a pack 50–60 days after activation, so old
   slow packs get pushed. It keeps counting until the pack sells out or is returned; a swap/move and a new month keep it.
   **Activation Date** (owner only, slot page under Pack Size; owner 2026-10-26): a slow pack left in the back long enough
   is activated by the lottery on its own, months before it goes in a slot, so its settling clock started earlier. The owner
@@ -87,7 +87,7 @@ may use it anyway. Owner and Load packs only.
   (log rows stay in their month); back stock carries over. Limit, same as activation: a pack sold last month isn't
   checked against this month's sales.
 - A game's `ReserveInventory` row is also where its price and pack size are remembered, so rows are never deleted.
-- **Game ended** (CA Lottery stopped the game): the owner hides it with `endGame`, allowed only with 0 packs in the
+- **Game ended** (the lottery stopped the game): the owner hides it with `endGame`, allowed only with 0 packs in the
   back and none in a slot. It sets `ReserveInventory.ended_date`; the row stays, carries into each new month, and
   is listed under "Ended games" (Bring back = `bringBackGame`). Receiving or counting it, or activating a pack of
   it, clears `ended_date` by itself. Never automatic: only the owner decides a game has ended.

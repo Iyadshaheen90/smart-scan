@@ -141,7 +141,9 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   Not built: the subscription row and the "cancel the subscription first" block on
   Delete Store (subscriptions build), auth settings for sign-up (needs our own email domain).
 - **Short messages (migration 0034, 2026-12-02):** 22 long `app.fail` texts shortened in place (pg_temp.patch, codes
-  unchanged; anchors don't overlap 0033's, so the order doesn't matter). **Prod gets 0034 before 0033:** push it with
+  unchanged; anchors don't overlap 0033's, so the order doesn't matter). **0035** (2026-12-02): the state lottery's
+  name out of slot_json's comment and the retailer secret's description (owner, legal). **Prod gets 0034-0035 before
+  0033:** push them with
   `db push --project-ref ulxiphcgningbjgrvdui` after moving 0033 out of `supabase/migrations/` for that one command
   (put it back after); when 0033 goes to prod later, `db push --include-all` (it's older than the last remote one).
   Parity tests now match refusals by code only (`test/parity/harness.js`).

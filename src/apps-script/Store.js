@@ -1,4 +1,4 @@
-// The store's CA Lottery retailer number (owner 2026-10-26): the lottery's account number for the store, printed on the
+// The store's lottery retailer number (owner 2026-10-26): the lottery's account number for the store, printed on the
 // Theft Report. It's sensitive, so it's kept in the script's private settings (Script Properties, which only the
 // script's owner account can open; Google keeps them encrypted), never in a sheet (more people can open those) and never
 // in the code (public on GitHub). Only the owner can see or change it in the app (More → Retailer Number). The Theft

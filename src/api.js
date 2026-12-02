@@ -6,7 +6,7 @@ const SESSION_STORAGE_KEY = 'smartScanSession';
 // Smart Scan is a third-party tool (owner 2026-10-26, for the App Store and Google Play): it never claims a lottery
 // approved it, and never shows game names, lottery logos or pictures of tickets. Shown on Sign In and More → About.
 const APP_DISCLAIMER = 'Smart Scan is an independent bookkeeping tool for retailers. It is not affiliated with, endorsed by'
-  + ' or approved by the California State Lottery or any other lottery. It does not sell tickets or offer any game.';
+  + ' or approved by any lottery. It does not sell tickets or offer any game.';
 // At the end of the Theft Report (screen, shared text and PDF), so it isn't taken for an official lottery form.
 const REPORT_FOOTER = 'Made with Smart Scan, a third-party tool. Not an official lottery form.';
 

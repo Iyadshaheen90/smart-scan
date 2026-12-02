@@ -1,4 +1,4 @@
--- The store's CA Lottery retailer number (owner 2026-10-26): the lottery's account number for the store, printed on the
+-- The store's lottery retailer number (owner 2026-10-26): the lottery's account number for the store, printed on the
 -- Theft Report (Store.js on the Sheets backend). It's sensitive, so it's kept encrypted in Supabase Vault (one secret per
 -- store, named retailer_number:<store id>), never in a table. Only the owner can see or change it (get/set_retailer_number);
 -- the Theft Report shows it in full to whoever makes it, employees with theft_report too (owner's choice).
@@ -27,7 +27,7 @@ begin
   if app.current_store_id() is null then perform app.fail('forbidden', 'No store.'); end if;
   select s.id into secret_id from vault.secrets s where s.name = app.retailer_secret_name(app.current_store_id());
   if secret_id is null then
-    perform vault.create_secret(v, app.retailer_secret_name(app.current_store_id()), 'Smart Scan: the store''s CA Lottery retailer number');
+    perform vault.create_secret(v, app.retailer_secret_name(app.current_store_id()), 'Smart Scan: the store''s retailer number');
   else
     perform vault.update_secret(secret_id, v);
   end if;

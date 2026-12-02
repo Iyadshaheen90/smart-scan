@@ -326,7 +326,7 @@ long usernames; a page whose pill changes with the address (like `?date=` or `&f
 Smart Scan is an independent bookkeeping tool, **not** a lottery app. It never claims or suggests a lottery approved,
 endorsed or partnered with it. **No scratcher (game) names, no lottery logos or trademarks, no pictures of tickets**
 anywhere: screens, icons, store listings, screenshots, website, emails, test data. Games show by number only. Screens say
-"the lottery", never "CA Lottery" (`test/browser/disclaimer.js` fails on "CA Lottery" in any `src/` page or script). Never add
+"the lottery", never the state lottery's name, also not in comments, docs or tests (owner 2026-12-01, legal; `test/browser/disclaimer.js` fails on it in any `src/` page or script). Never add
 a game catalog, ticket art, prize tables, odds or "prizes remaining". The disclaimer is `APP_DISCLAIMER` (api.js), shown in
 small print on Sign In (`.fine-print`) and in More → **About Smart Scan** (everyone, a pop-up with Close, icon `info`);
 `REPORT_FOOTER` ends the Theft Report on screen, in the shared text and on every PDF page.

@@ -317,7 +317,7 @@ assert.equal(r.packsInBack, 4); assert.equal(r.backWasEmpty, false);
 // the game search shows where a game is on display
 const g2001 = run('listBackStock()').find((g) => g.gameNumber === '2001');
 assert.equal(JSON.stringify(g2001.liveIn), '[{"box":4,"slot":1}]'); assert.equal(g2001.liveSlots, 1);
-// ---- Game ended (CA Lottery stopped a game) ----
+// ---- Game ended (the lottery stopped a game) ----
 // The month's sheet was made before ended_date existed: the column is added when first needed.
 S.ReserveInventory.rows[0].pop();
 let games = run('listBackStock()'); assert.ok(games.every((x) => x.endedDate === null));
@@ -346,7 +346,7 @@ run(`activatePack(owner, { box: 4, slot: 1, gameNumber: '2001', packNumber: '000
 assert.equal(run('listBackStock()').find((x) => x.gameNumber === '2001').endedDate, null);
 console.log('game ended scenarios pass');
 
-// ---- Days since activation (CA Lottery settles packs 50–60 days after activation) ----
+// ---- Days since activation (the lottery settles packs 50–60 days after activation) ----
 {
   const saved = globalThis.TODAY; const days = () => run('listSlots()').find((x) => x.box === 4 && x.slot === 1).pack.daysActive;
   const activated = run('listSlots()').find((x) => x.box === 4 && x.slot === 1).pack.activationDate;

@@ -9,7 +9,7 @@
 // - Add pack: the + / − dialog on a game. More packs is logged as a shipment (source "add pack"),
 //   fewer as an adjustment (reason "adjust").
 // A game's price and pack size are entered once; the pack size defaults to the standard one.
-// - Game ended: once CA Lottery stops a game and none is left (back or slots), the owner hides it.
+// - Game ended: once the lottery stops a game and none is left (back or slots), the owner hides it.
 
 const REMOVE_REASONS = ['returned', 'game expired', 'damaged', 'stolen', 'other'];
 
@@ -186,7 +186,7 @@ function adjustBackStock(user, req) {
   });
 }
 
-// Hides a game CA Lottery has stopped. Only when none of it is left: no packs in the back and none
+// Hides a game the lottery has stopped. Only when none of it is left: no packs in the back and none
 // in a slot. Its row stays (with its price and pack size) and so does its history.
 function endGame(gameNumber) {
   gameNumber = String(gameNumber || '');

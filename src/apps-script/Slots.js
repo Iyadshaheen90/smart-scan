@@ -103,7 +103,7 @@ function listSlots() {
     // before last_game_number existed fall back to this month's PackHistory.
     const lastEnded = hasPack || s.last_game_number ? null : history.filter(isSlot(c.box, c.slot_number)).pop();
     let lastGame = hasPack ? '' : String(s.last_game_number || (lastEnded ? lastEnded.game_number : ''));
-    // No back stock hint for a game CA Lottery has ended; that slot needs a different game.
+    // No back stock hint for a game the lottery has ended; that slot needs a different game.
     if (lastGame && gameInBack(lastGame) && gameInBack(lastGame).ended_date) lastGame = '';
     const order = orderOf(s);
     return {
@@ -121,7 +121,7 @@ function listSlots() {
         order,
         activationDate: dateLabel(s.activation_date),
         lastCloseDate: dateLabel(s.last_close_date),
-        // Days since activation (0 on the activation day). CA Lottery settles a pack 50–60 days after it.
+        // Days since activation (0 on the activation day). The lottery settles a pack 50–60 days after it.
         daysActive: daysBetween(dateLabel(s.activation_date), today),
         packsInBack: packsInBack(inBack),
         ticketsPerPack: inBack ? Number(inBack.tickets_per_pack) : null,
