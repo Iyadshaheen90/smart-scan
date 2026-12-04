@@ -86,8 +86,8 @@ const shot = (page, name) => process.env.SHOTS && page.screenshot({ path: `${pro
   ]);
   assert.ok(await noSideScroll(page));
   await shot(page, 'shipments-day');
-  // Its pill goes back to Shipments Received, which still has the Reports pill.
-  assert.equal(await text(page, '.app-header .back'), 'Shipments Received');
+  // Its pill ("Shipments", owner 2026-12-04) goes back to Shipments Received, which still has the Reports pill.
+  assert.equal(await text(page, '.app-header .back'), 'Shipments');
   await Promise.all([page.waitForNavigation(), page.click('.app-header .back')]);
   assert.ok(page.url().endsWith('/shipments.html'));
   await loaded(page);

@@ -18,7 +18,7 @@
   <script>
     // ?date=2026-10-06 shows that day's games in a table; its back pill returns to the list of days (owner 2026-10-13).
     const DAY = new URLSearchParams(location.search).get('date');
-    if (DAY) Object.assign(document.getElementById('header').dataset, { back: 'shipments.html', backLabel: 'Shipments Received' });
+    if (DAY) Object.assign(document.getElementById('header').dataset, { back: 'shipments.html', backLabel: 'Shipments' });
   </script>
   <div id="loadMessage" class="message"></div>
   <p class="sub" id="intro">Packs received this month, by the day they were scanned in. Tap a day to see its games.
