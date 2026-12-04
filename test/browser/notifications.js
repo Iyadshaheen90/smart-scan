@@ -88,8 +88,8 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
     assert.equal(await shown(page, '#bell'), true, 'bell on Home');
     assert.equal(await text(page, '#bellCount'), '3');
     assert.equal(await page.$eval('#bell', (b) => b.getAttribute('aria-label')), 'Notifications, 3 new');
-    const [bell, pill] = await page.$$eval('#bell, .user-pill', (els) => els.map((e) => e.getBoundingClientRect().toJSON()));
-    assert.ok(bell.right <= pill.left && Math.abs(bell.height - pill.height) <= 2, 'left of the name pill, the same height');
+    const [bell, pill] = await page.$$eval('#bell, .user-button', (els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    assert.ok(bell.right <= pill.left && Math.abs(bell.height - pill.height) <= 2, 'left of the user button, the same height');
     await shot('home-bell');
     unread = 12;
     for (const url of ['reports.html', 'more.html']) {

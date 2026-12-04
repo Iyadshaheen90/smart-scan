@@ -112,7 +112,7 @@ const value = (page, sel) => page.$eval(sel, (e) => e.value);
     await page.click('#startBtn');
     assert.equal(await text(page, '#stepTitle'), 'Your Store');
     assert.equal(await text(page, '#wizCount'), '1 of 8');
-    assert.equal(await page.$('.user-pill'), null, 'no name pill before there is a store');
+    assert.equal(await page.$('.user-button'), null, 'no user button before there is a store');
     assert.equal(await value(page, '#username'), `wizard-a-${tag}`, 'username suggested from the email');
 
     const next = async () => { await page.click('#nextBtn'); await sleep(80); };
@@ -215,7 +215,7 @@ const value = (page, sel) => page.$eval(sel, (e) => e.value);
     stores.push(await storeOf(page));
     await page.waitForSelector('.app-header .eyebrow');
     assert.equal(await text(page, '.app-header .eyebrow'), `Wizard Market ${tag}`);
-    assert.equal(await text(page, '.user-pill .name'), 'boss');
+    assert.equal(await page.$eval('.user-button', (e) => e.title), 'boss');
     assert.equal(await visible(page, '#firstSteps'), true);
     assert.deepEqual(await page.$$eval('#firstSteps .row-title', (e) => e.map((x) => x.textContent)),
       ['Scan the Packs in Your Slots', 'Scan Your Back Stock', 'Add Your Employees']);

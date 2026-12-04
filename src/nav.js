@@ -43,12 +43,14 @@ function renderHeader(el, session) {
     : several
       ? `<a class="eyebrow" href="stores.html" aria-label="${navEscape(`${storeName()}. Switch store`)}">${navEscape(storeName())}${icon('swap')}</a>`
       : `<div class="eyebrow">${navEscape(storeName())}</div>`;
-  // No name pill before the person is on a store (the setup wizard).
+  // Who's signed in: a round button with the username's first letter, top right, opens More (owner 2026-12-04: the
+  // name pill made the header cramped next to the bell; the full name is on More's profile card). None before the person
+  // is on a store (the setup wizard).
   const pill = session && session.username
-    ? `<a class="user-pill" href="more.html"><span class="name">${navEscape(session.username)}</span><span class="avatar">${navEscape(initials(session.username))}</span></a>`
+    ? `<a class="user-button" href="more.html" aria-label="${navEscape(`Signed in as ${session.username}. More`)}" title="${navEscape(session.username)}"><span class="avatar">${navEscape(initials(session.username).slice(0, 1))}</span></a>`
     : '';
   const h1 = `<h1${id(el.dataset.titleId)}>${navEscape(el.dataset.title || 'Smart Scan')}</h1>`;
-  // The ? sits in the title's row, so the back pill and the name pill never move (owner's rule 2026-10-13).
+  // The ? sits in the title's row, so the back pill and the user button never move (owner's rule 2026-10-13).
   const from = location.pathname.split('/').pop() + location.search;
   const help = el.dataset.help
     ? `<a class="help-link" href="help.html?from=${encodeURIComponent(from)}&amp;section=${encodeURIComponent(el.dataset.help)}" aria-label="Help">?</a>`
@@ -62,11 +64,11 @@ function renderHeader(el, session) {
     ? `<a class="gear-link" href="${navEscape(el.dataset.gear)}" aria-label="${navEscape(el.dataset.gearLabel || 'Settings')}">${icon('gear')}</a>`
     : '';
   const title = help || dbChip || gear ? `<div class="title-row">${h1}${dbChip}${help}${gear}</div>` : h1;
-  // The notification bell sits just left of the name pill, on the tab pages only (never with a back pill).
+  // The notification bell sits just left of the user button, on the tab pages only (never with a back pill).
   const bell = !back && showsBell(session)
     ? `<a class="bell" id="bell" href="notifications.html" aria-label="Notifications">${icon('bell')}<span class="bell-count hidden" id="bellCount"></span></a>`
     : '';
-  // With a back pill, it and the name pill share the top row (level with each other) and the title goes under them.
+  // With a back pill, it and the user button share the top row (level with each other) and the title goes under them.
   el.classList.toggle('with-back', Boolean(back));
   el.innerHTML = back ? `${top}${pill}${title}`
     : bell ? `<div>${top}${title}</div><div class="header-actions">${bell}${pill}</div>` : `<div>${top}${title}</div>${pill}`;
@@ -146,7 +148,7 @@ function fitText(el) {
 function fitNumbers(root = document) {
   root.querySelectorAll('.fit').forEach(fitText);
 }
-// A back pill's text shrinks to fit beside the name pill, so the name pill never moves off the top right.
+// A back pill's text shrinks to fit beside the user button, so the user button never moves off the top right.
 function fitBackLabels() {
   document.querySelectorAll('.app-header .back-label').forEach(fitText);
 }

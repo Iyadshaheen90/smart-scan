@@ -109,7 +109,7 @@ const visible = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e
       await page.goto(base + 'index.html');
     }
     await page.waitForFunction(() => !document.body.textContent.includes('Loading'), { timeout: 20000 });
-    assert.equal(await text(page, '.user-pill .name'), `owner${tag}`);
+    assert.equal(await page.$eval('.user-button', (e) => e.title), `owner${tag}`);
 
     // ---- Manage Employees: the owner's card shows the email; add an employee by email ----
     await page.goto(base + 'users.html');
@@ -218,7 +218,7 @@ const visible = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e
     await page.click('#continue');
     await page.waitForFunction(() => location.pathname.endsWith('index.html'));
     assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('smartScanSession')))).role, 'employee');
-    await page.waitForFunction(() => document.querySelector('.user-pill .name') && document.querySelector('.user-pill .name').textContent === 'newbie');
+    await page.waitForFunction(() => document.querySelector('.user-button') && document.querySelector('.user-button').title === 'newbie');
 
     // An invite link used once doesn't work again.
     await page.goto(answer.testLink);

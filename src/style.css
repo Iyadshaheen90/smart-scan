@@ -246,7 +246,7 @@ button.save { background: var(--accent); border-color: var(--accent); color: var
 .app-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 18px; }
 .app-header .eyebrow { font-size: 14px; color: var(--muted); }
 .app-header h1 { margin: 2px 0 0; }
-/* Back link: a pill like the name pill (owner 2026-09-30: the plain grey text was small and hard to tap). 44px tall to tap. */
+/* Back link: a pill (owner 2026-09-30: the plain grey text was small and hard to tap). 44px tall to tap. */
 .app-header .back {
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px 0 10px; margin-bottom: 8px;
   border-radius: 999px; background: var(--card); border: 1px solid var(--border);
@@ -254,13 +254,12 @@ button.save { background: var(--accent); border-color: var(--accent); color: var
 }
 .app-header .back svg { width: 20px; height: 20px; color: var(--accent-bright); }
 .app-header .back:active { background: var(--card-2); }
-/* With a back pill: back pill and name pill on one row, title under them. The name pill always stays top right; a back
+/* With a back pill: back pill and user button on one row, title under them. The user button always stays top right; a back
    pill too long for what's left (e.g. "Shipments Received" next to a long username) gets smaller text (nav.js fitText)
-   instead of pushing the name pill down a row (owner 2026-10-13). */
+   instead of pushing the user button down a row (owner 2026-10-13). */
 .app-header.with-back { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 12px; }
 .app-header.with-back .back { margin-bottom: 0; justify-self: start; max-width: 100%; min-width: 0; }
 .app-header.with-back .back-label { display: block; white-space: nowrap; overflow: hidden; min-width: 0; }
-.app-header.with-back .user-pill { max-width: 55vw; }
 .app-header.with-back h1 { grid-column: 1 / -1; margin: 0; }
 /* A page's ? (data-help): beside the title, opens Help & FAQ at that page's section. */
 .app-header .title-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -294,12 +293,10 @@ button.save { background: var(--accent); border-color: var(--accent); color: var
 .faq-answer ol, .faq-answer ul { margin: 0 0 8px; padding-inline-start: 22px; }
 .faq-answer li { margin-bottom: 4px; }
 .faq-go { margin-top: 4px; }
-.user-pill {
-  display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;
-  padding: 5px 5px 5px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--border);
-  font-size: 15px; font-weight: 700; color: var(--text); text-decoration: none; max-width: 55%;
-}
-.user-pill .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Who's signed in (owner 2026-12-04): a round button with the username's first letter, the bell's size (44px to tap). */
+.user-button { flex: none; display: inline-flex; width: 44px; height: 44px; border-radius: 50%; text-decoration: none; }
+.user-button .avatar { width: 100%; height: 100%; font-size: 18px; }
+.user-button:active .avatar { filter: brightness(0.88); }
 .avatar {
   display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0;
   border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 13px; font-weight: 800;
@@ -1143,9 +1140,8 @@ a.link-button { display: block; width: fit-content; margin: 18px auto 0; padding
 #findResults a.card:active { background: var(--card-2); }
 
 /* ---- Notification center (database only; screens approved by the owner 2026-11-20) ---- */
-/* The bell: just left of the name pill on the tab pages, a green count above 0 ("9+" past 9). */
+/* The bell: just left of the user button on the tab pages, a green count above 0 ("9+" past 9). */
 .header-actions { display: flex; align-items: center; gap: 8px; flex: none; max-width: 62%; min-width: 0; }
-.header-actions .user-pill { max-width: none; min-width: 0; }
 .bell, .gear-link { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); color: var(--text); }
 .bell:active, .gear-link:active { background: var(--card-2); }

@@ -3,7 +3,7 @@
 // questions; Go There pages exist; no dollar sign in anything an employee can see (except the password rule's signs);
 // every page's data-help is a section. Page: the owner sees every section, an employee only theirs (plus their
 // permissions'), search narrows and says when nothing matches, the language is picked and remembered (Arabic right to
-// left), and a page's ? opens Help at its section with a back pill to that page, the name pill staying top right.
+// left), and a page's ? opens Help at its section with a back pill to that page, the user button staying top right.
 // Run: node test/browser/help.js   (SHOTS=dir saves screenshots)
 const assert = require('assert/strict');
 const fs = require('fs');
@@ -163,7 +163,7 @@ function checkData() {
   for (const id of ['return', 'move-swap', 'month-sales', 'settling', 'days']) assert.ok(!items.includes(id), id);
   await app.close();
 
-  // ---- A page's ?: Help at that page's section, back pill to the page, name pill still top right ----
+  // ---- A page's ?: Help at that page's section, back pill to the page, user button still top right ----
   app = await openApp({ role: 'owner', handle });
   ({ page, base } = app);
   const pages = [
@@ -176,20 +176,20 @@ function checkData() {
     await page.waitForSelector('.app-header .help-link');
     const href = await page.$eval('.app-header .help-link', (e) => e.getAttribute('href'));
     assert.equal(href, `help.html?from=${encodeURIComponent(from)}&section=${section}`, from);
-    // The ? shares the title's row; the name pill keeps its place.
+    // The ? shares the title's row; the user button keeps its place.
     const row = await page.$eval('.app-header', (h) => {
       const r = (s) => { const b = h.querySelector(s).getBoundingClientRect(); return { top: b.top, height: b.height, right: b.right }; };
-      return { help: r('.help-link'), h1: r('h1'), pill: r('.user-pill'), width: window.innerWidth };
+      return { help: r('.help-link'), h1: r('h1'), pill: r('.user-button'), width: window.innerWidth };
     });
     assert.ok(Math.abs(row.help.top + row.help.height / 2 - (row.h1.top + row.h1.height / 2)) < 8, `${from}: ? beside the title`);
-    assert.ok(row.pill.right > row.width - 40, `${from}: name pill on the right`);
+    assert.ok(row.pill.right > row.width - 40, `${from}: user button on the right`);
     await page.click('.app-header .help-link');
     await page.waitForFunction(() => location.pathname.endsWith('help.html') && document.querySelector('.faq-item'));
     assert.equal(await page.$eval('#header .back-label', (e) => e.textContent), label);
     assert.equal(await page.$eval('#header .back', (e) => e.getAttribute('href')), from);
     assert.equal(await page.$eval(`#s-${section}`, (e) => e.classList.contains('faq-target')), true, section);
-    const top = await page.$eval('#header', (h) => [h.querySelector('.back').getBoundingClientRect().top, h.querySelector('.user-pill').getBoundingClientRect().top]);
-    assert.ok(Math.abs(top[0] - top[1]) < 12, `${from}: back pill and name pill on one row`);
+    const top = await page.$eval('#header', (h) => [h.querySelector('.back').getBoundingClientRect().top, h.querySelector('.user-button').getBoundingClientRect().top]);
+    assert.ok(Math.abs(top[0] - top[1]) < 12, `${from}: back pill and user button on one row`);
     await page.click('#header .back');
     await page.waitForFunction((f) => location.pathname + location.search === '/' + f, {}, from);
   }

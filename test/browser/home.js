@@ -97,7 +97,8 @@ async function home(app) {
   assert.deepEqual((await tabs(app.page)).map((t) => t[0]), ['Home', 'Scan', 'Stock', 'Reports', 'More']);
   assert.deepEqual((await tabs(app.page))[1], ['Scan', 'close.html', false]);
   assert.ok((await tabs(app.page))[0][2]);
-  assert.ok(await app.page.$eval('.user-pill', (el) => el.textContent.includes('ishaheen') && el.textContent.includes('IS')));
+  assert.deepEqual(await app.page.$eval('.user-button', (el) => [el.textContent, el.title, el.getAttribute('aria-label'), el.getAttribute('href')]),
+    ['I', 'ishaheen', 'Signed in as ishaheen. More', 'more.html'], 'the user button: first letter only, full name for screen readers');
   const ownerText = await visibleText(app.page);
   for (const label of ['Close Day', 'Slots', 'Back Stock & Shipments', 'Months & Totals', 'Settling', 'Manage Employees']) {
     assert.ok(ownerText.includes(label), label);

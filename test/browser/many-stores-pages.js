@@ -161,7 +161,7 @@ async function tap(page, sel) {
     assert.equal(await text(page, '#intro'), 'Which store are you working in? Each store keeps its own slots, stock and reports.');
     assert.equal(await shown(page, '#signOut'), true, 'Sign Out before a store is picked');
     assert.equal(await page.$('.app-header .back'), null, 'no back pill before a store is picked');
-    assert.equal(await page.$('.user-pill'), null, 'no name pill before a store is picked');
+    assert.equal(await page.$('.user-button'), null, 'no user button before a store is picked');
     assert.equal(await page.$eval('nav.tabbar', (e) => e.children.length + e.getClientRects().length), 0, 'no tab bar before a store is picked');
     assert.equal(await shown(page, '#addBlock'), false, 'no Set Up Another Store while sign-up is closed');
     await app.shot('stores-choose');
