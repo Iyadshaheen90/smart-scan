@@ -25,14 +25,13 @@ Apps Script + Google Sheets backend is locked as a read-only archive (`unlock` +
   `node scripts/preview-wizard.js`. What's built and what's left: `docs/supabase.md` ("Many stores").
 - Ready to Restock (Pro, database only, migration 0031, live): `restock.html`, Home card, Slots row, the oldest pack
   on the slot page, a warning right at the scan for another game or a newer pack (`#scanWarn`; Activate Several
-  shows Use This Pack Anyway). Pro features check `app.has_pro` (prod: true for every store; dev: migration 0033's
-  `store_access()`, subscriptions step 1). Details: `docs/supabase.md`, `docs/business-rules.md`.
-- **Subscriptions:** step 1 (migration 0033, **dev only; owner 2026-12-02: later**; never a blanket prod `db push`:
-  prod has 0034-0037 without it, so each prod push sets 0033 aside, and 0033 itself goes with `--include-all`): read-only is in `app.lock_store()`; a save a read-only store must still allow calls
+  shows Use This Pack Anyway). Pro features check `app.has_pro` (= migration 0033's `store_access()` is pro; dev + prod). Details: `docs/supabase.md`, `docs/business-rules.md`.
+- **Subscriptions:** step 1 (migration 0033, live on prod 2026-12-04; Route 66 Liquor = comp): read-only is in `app.lock_store()`; a save a read-only store must still allow calls
   `app.lock_store_any()` instead. Step 2 pages are live but show only when the session has `subscription`:
   `plans.html`, `subscription.html`, the Upgrade to Pro pop-up (`showPlanPopup`; a page's own background call to a
-  Pro-only action passes `api(action, params, { quiet: true })`: no pop-up), Home `#planBanner`; buying isn't
-  wired (steps 3-5 need RevenueCat / Stripe). See docs/supabase.md "Subscriptions step 1", docs/code-map.md.
+  Pro-only action passes `api(action, params, { quiet: true })`: no pop-up), Home `#planBanner`. Steps 3-4 (website buying via
+  Stripe + RevenueCat, `billing` Edge Function, migrations 0038-0039) are on **dev only** (a prod `db push` would take them: not before the owner's OK), pages not pushed. See
+  docs/supabase.md "Subscriptions step 3-4" / "step 1", docs/code-map.md.
 - **Find a Slot (live, pages only):** a quiet floating magnifier on Slots opens a full-screen search of the loaded
   slots by game or pack number (every box, tickets left as of the last close). docs/code-map.md `slots.html`.
 - **Sign in by username (live, migration 0032 + `signin` Edge Function):** one "Email or Username" box; the phone

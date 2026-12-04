@@ -1,5 +1,5 @@
 // Subscriptions step 2, the pages (database backend, faked): Plans (owner only; Monthly / Yearly, current plan, the
-// trial line, comp, Choose not open yet), More → Subscription (each state's words), the More row, the Home banner
+// trial line, comp, Choose → checkout → back on Subscription with the new plan, a refusal, Restore, Manage Subscription), More → Subscription (each state's words), the More row, the Home banner
 // (owner and employee), the Upgrade to Pro / Subscription Ended pop-up (owner: See Plans; employee: ask the owner;
 // the page's own message stays empty), and nothing at all without a plan (Sheets, or the database before 0033).
 // The database's rules: supabase/tests/subscriptions_test.sql.
@@ -34,6 +34,8 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
 (async () => {
   let current = SUBS.basic;
   let refuse = null;   // { hint, message } for the next rpc
+  const billing = [];  // what the pages asked the billing function
+  let billingAnswer = null;  // (body) => answer, for the next billing call
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
   const app = await openApp({ signedIn: false, configJs: CONFIG,
     handle: () => { throw new Error('the Apps Script backend was called'); },
@@ -42,6 +44,13 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
       if (req.method() === 'OPTIONS') { await req.respond({ status: 204, headers: cors }); return true; }
       const url = req.url().slice(DB.length);
       const send = (status, data) => req.respond({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(data) });
+      if (url === '/functions/v1/billing') {
+        const body = JSON.parse(req.postData());
+        billing.push(body);
+        const make = billingAnswer; billingAnswer = null;
+        await send(200, make ? make(body) : { ok: true, data: current });
+        return true;
+      }
       if (refuse && url.startsWith('/rest/v1/rpc/')) { const r = refuse; refuse = null; await send(400, r); return true; }
       const fn = url.slice('/rest/v1/rpc/'.length);
       if (fn === 'me') await send(200, { username: 'boss', role: 'owner', permissions: [], storeName: 'Corner Market', subscription: current });
@@ -71,9 +80,38 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
     await shot('plans-monthly');
     await page.click('[data-period="year"]');
     assert.match(await text(page, '.plan-card.pro'), /\$249\.99 \/ year Save \$49\.89 a year/);
-    await page.click('[data-plan="pro"]');
-    assert.equal(await text(page, '#buyMessage'), 'Buying isn\'t open yet.');
     await shot('plans-yearly');
+    // Choose: refused (e.g. paid in the phone app) → the words, buttons back.
+    billingAnswer = () => ({ ok: false, code: 'already_paid', error: 'This store pays in the phone app. Change it there.' });
+    await page.click('[data-plan="pro"]');
+    await sleep(300);
+    assert.equal(await text(page, '#buyMessage'), 'This store pays in the phone app. Change it there.');
+    assert.equal(await page.$eval('[data-plan="pro"]', (b) => b.disabled), false);
+    assert.deepEqual(billing.pop(), { action: 'checkout', storeId: STORE, plan: 'pro', period: 'year', returnUrl: base + 'subscription.html' });
+    // Choose: Stripe's page (here it sends the owner straight back as if paid) → Subscription asks for the new plan.
+    await as('owner', SUBS.none, 'plans.html');
+    billingAnswer = (b) => ({ ok: true, data: { url: `${b.returnUrl}?checkout=done&session_id=cs_test_1`, trial: true } });
+    const paid = { ...SUBS.trial, source: 'stripe', plan: 'pro' };
+    current = paid;  // what the store has once back (refresh answers it)
+    await page.click('[data-plan="pro"]');
+    await page.waitForFunction(() => location.pathname.endsWith('subscription.html'));
+    await page.waitForFunction(() => document.querySelector('#buyMessage').innerText.trim() !== '');
+    assert.equal(await text(page, '#buyMessage'), 'You\'re all set.');
+    assert.deepEqual(billing.slice(-2).map((b) => [b.action, b.plan || b.sessionId]), [['checkout', 'pro'], ['refresh', 'cs_test_1']]);
+    assert.equal(await text(page, '#planChip'), 'Free Trial');
+    assert.equal(await page.evaluate(() => location.search), '', 'a reload doesn\'t ask again');
+    assert.equal(await page.evaluate(() => storePlan().status), 'trialing', 'saved in the session');
+    // Restore Purchases; Manage Subscription opens Stripe's page.
+    billingAnswer = () => ({ ok: true, data: paid });
+    await page.click('#restore');
+    await sleep(300);
+    assert.equal(await text(page, '#buyMessage'), 'Up to date.');
+    assert.equal(billing.pop().action, 'refresh');
+    billingAnswer = (b) => ({ ok: true, data: { url: `${b.returnUrl}?checkout=back` } });
+    await page.click('#manage');
+    await page.waitForFunction(() => location.search === '' && document.readyState === 'complete');
+    await sleep(300);
+    assert.deepEqual(billing.slice(-2).map((b) => b.action), ['portal', 'refresh'], 'back from Manage: the plan again');
     // A store that never had a plan sees the trial line; comp sees no buttons.
     await as('owner', SUBS.none, 'plans.html');
     assert.equal(await shown(page, '#trialLine'), true);

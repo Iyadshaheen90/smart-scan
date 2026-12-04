@@ -17,7 +17,8 @@
   <header class="app-header" data-title="Plans" data-back="more.html" data-back-label="More"></header>
   <!-- Plans (subscriptions step 2; owner only, database only; design: smart-scan-subscriptions-design.md): Monthly /
        Yearly, Basic and Pro with what each has, the trial line for a store that never had a plan, the renewal words
-       the stores require. Buying is wired in steps 3-5; until then Choose says so. Employees never see prices. -->
+       the stores require. Choose opens Stripe's payment page (the billing Edge Function, step 4; the phone apps buy
+       through Apple / Google in step 5); it comes back to subscription.html. Employees never see prices. -->
   <div id="plansPage" class="hidden">
     <div class="segmented" role="tablist">
       <button type="button" class="active" data-period="month">Monthly</button>
@@ -70,13 +71,35 @@
           ${button}
         </div>`;
       }).join('');
-      $('cards').querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', notOpen));
+      $('cards').querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => choose(b)));
     }
 
-    // Buying comes with steps 3-5 (the billing function, the website checkout, the store apps).
-    function notOpen(e) {
-      if (e) e.preventDefault();
-      showMessage($('buyMessage'), 'Buying isn\'t open yet.');
+    // Stripe's payment page; the store gets 7 free days there when its retailer number never had them.
+    async function choose(button) {
+      const label = button.textContent;
+      document.querySelectorAll('[data-plan]').forEach((b) => { b.disabled = true; });
+      button.textContent = 'Opening…';
+      try {
+        const { url } = await api('billingCheckout', { plan: button.dataset.plan, period,
+          returnUrl: new URL('subscription.html', location.href).href });
+        location.href = url;
+      } catch (err) {
+        showMessage($('buyMessage'), err.message);
+        button.textContent = label;
+        draw();
+      }
+    }
+
+    // Asks for the store's plan as it is now (a plan bought on another phone or the website).
+    async function restore(e) {
+      e.preventDefault();
+      try {
+        sub = await api('billingRefresh', {});
+        draw();
+        showMessage($('buyMessage'), 'Up to date.', 'ok');
+      } catch (err) {
+        showMessage($('buyMessage'), err.message);
+      }
     }
 
     if (session && session.role !== 'owner') {
@@ -90,7 +113,7 @@
         document.querySelectorAll('[data-period]').forEach((x) => x.classList.toggle('active', x === b));
         draw();
       }));
-      $('restore').addEventListener('click', notOpen);
+      $('restore').addEventListener('click', restore);
       draw();
       // The latest plan (the session's may be from sign-in).
       api('me').then(() => { sub = storePlan(); draw(); }).catch(() => {});

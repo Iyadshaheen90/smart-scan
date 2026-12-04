@@ -594,6 +594,16 @@ const DB_ACTIONS = {
   },
   // Report a Problem (database only): the support Edge Function saves it, keeps the screenshots and emails support.
   reportProblem: (params) => dbEdge('support', 'report', params),
+  // Subscriptions (the billing Edge Function, owner only). Checkout and Manage Subscription answer Stripe's page to
+  // open ({ url }); they send the owner back to returnUrl. Refresh asks for the store's plan as it is now (after
+  // checkout with its sessionId, or Restore Purchases) and saves it in the session.
+  billingCheckout: (params) => dbEdge('billing', 'checkout', params),
+  billingPortal: (params) => dbEdge('billing', 'portal', params),
+  billingRefresh: async (params) => {
+    const subscription = await dbEdge('billing', 'refresh', params);
+    noteSubscription({ subscription });
+    return subscription;
+  },
   claimOwner: async () => { throw new ApiError('bad_request', 'With the database, a store and its owner are set up by Smart Scan.'); },
 };
 

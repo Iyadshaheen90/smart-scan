@@ -17,7 +17,8 @@
   <header class="app-header" data-title="Subscription" data-back="more.html" data-back-label="More"></header>
   <!-- More → Subscription (subscriptions step 2; owner only, database only): the store's plan, its state and dates,
        Change Plan, Manage Subscription (Apple / Google / the website, by where it was bought) and Restore Purchases.
-       Manage and Restore are wired in steps 3-5. -->
+       Manage Subscription opens Stripe's page for a plan paid on the website (the phone apps' own settings come in
+       step 5). Back from checkout (?checkout=done&session_id=…) it asks the billing function for the new plan. -->
   <div id="subPage" class="hidden">
     <div class="sub-card">
       <div class="sub-card-head"><span class="sub-plan" id="planName"></span><span class="chip" id="planChip"></span></div>
@@ -69,10 +70,26 @@
       document.querySelector('.plan-links').classList.toggle('hidden', comp);
     }
 
-    // Managing and restoring come with steps 3-5 (the billing function, the website checkout, the store apps).
-    function notOpen(e) {
-      if (e) e.preventDefault();
-      showMessage($('buyMessage'), 'Buying isn\'t open yet.');
+    // Stripe's Manage Subscription page (change plan, card, cancel); it comes back here.
+    async function manage() {
+      $('manage').disabled = true;
+      try {
+        const { url } = await api('billingPortal', { returnUrl: new URL('subscription.html', location.href).href });
+        location.href = url;
+      } catch (err) {
+        showMessage($('buyMessage'), err.message);
+        $('manage').disabled = false;
+      }
+    }
+
+    // The plan as it is now. After checkout, the payment's session tells the server about the new plan at once.
+    async function refresh(sessionId, done) {
+      try {
+        draw(await api('billingRefresh', sessionId ? { sessionId } : {}));
+        if (done) showMessage($('buyMessage'), done, 'ok');
+      } catch (err) {
+        showMessage($('buyMessage'), err.message);
+      }
     }
 
     if (session && session.role !== 'owner') {
@@ -81,10 +98,14 @@
       showMessage($('message'), 'Subscriptions aren\'t open yet.', 'ok');
     } else if (session) {
       $('subPage').classList.remove('hidden');
-      $('manage').addEventListener('click', notOpen);
-      $('restore').addEventListener('click', notOpen);
+      $('manage').addEventListener('click', manage);
+      $('restore').addEventListener('click', (e) => { e.preventDefault(); refresh(null, 'Up to date.'); });
       draw(storePlan());
-      api('me').then(() => draw(storePlan())).catch(() => {});
+      const back = new URLSearchParams(location.search);
+      history.replaceState(null, '', location.pathname);  // a reload doesn't run it again
+      if (back.get('checkout') === 'done') refresh(back.get('session_id'), 'You\'re all set.');
+      else if (back.get('checkout')) refresh(null);  // back from Stripe's pages: the plan may have changed
+      else api('me').then(() => draw(storePlan())).catch(() => {});
     }
   </script>
 </body>

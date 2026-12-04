@@ -14,12 +14,15 @@ const out = execFileSync('npx', ['--yes', 'supabase@2.122.0', 'db', 'query', ...
   { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
 const a = JSON.parse(out.slice(out.indexOf('{'))).rows[0].audit;
 
-// The only functions postgres may own: three plain helpers and the six that must read Vault or auth.users.
+// The only functions postgres may own: three plain helpers and the nine that must read Vault or auth.users.
+// app.trial_fingerprint / trial_state / trial_claim (migration 0038): the free-trial fingerprint needs the retailer
+// number and the HMAC key (both in Vault) and app.trial_claims, which has no policy, so only postgres reads it.
 // app.run_timed_notifications (migration 0037): the pg_cron job's entry; it only lists the stores (row security would
 // hide them) and hands each to app.timed_notifications, which runs as smart_scan_api inside that one store.
 const POSTGRES_PLAIN = ['app.fail', 'app.uid', 'app.current_store_id', 'app.run_timed_notifications'];
 const POSTGRES_DEFINER = ['app.store_retailer_number', 'app.save_retailer_number', 'app.forget_retailer_number',
-  'public.service_is_current_password', 'public.service_account_info', 'public.service_sign_in_check'];
+  'public.service_is_current_password', 'public.service_account_info', 'public.service_sign_in_check',
+  'app.trial_fingerprint', 'app.trial_state', 'app.trial_claim'];
 const problems = [];
 const counts = { signedIn: 0, serviceOnly: 0, internal: 0 };
 for (const f of a.functions) {

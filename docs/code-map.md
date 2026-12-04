@@ -157,7 +157,11 @@ Frontend (`src/`, plain HTML + JS, no build):
 - `plans.html` Plans + `subscription.html` More → Subscription (subscriptions step 2, 2026-11-20; owner only, database
   only, only once the session has `subscription`): Monthly / Yearly, Basic and Pro (`PLAN_PRICES`, `PRO_FEATURES` in
   api.js), the trial line (status none), comp = no buttons; Subscription shows plan, state chip, dates, source, Change
-  Plan / Manage / Restore. **Buying isn't wired** ("Buying isn't open yet.") until steps 3-5. The session keeps the
+  Plan / Manage / Restore. **Buying (2026-12-04, dev only, not pushed):** Choose → `api('billingCheckout')` → Stripe's
+  page → back on `subscription.html?checkout=done&session_id=…` → `billingRefresh` ("You're all set."); Manage
+  Subscription → `billingPortal` (Stripe's portal, back with `?checkout=back` → refresh); Restore Purchases →
+  `billingRefresh` ("Up to date."). The query is removed at once so a reload doesn't repeat it. api.js DB_ACTIONS call
+  the `billing` Edge Function (docs/supabase.md "Subscriptions step 3-4"). The session keeps the
   plan (`storeFields` from my_stores; `noteSubscription` from any answer that has it); `storePlan()` reads it.
   One place shows `needs_pro` / `subscription_ended`: `dbApi`'s catch calls `showPlanPopup` (nav.js; owner: See
   Plans; employee: ask the owner) and empties the error's message so the page's own `.message` stays hidden.

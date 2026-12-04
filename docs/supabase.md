@@ -171,7 +171,21 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   (Pro) (`week:<monday>`). `app.notification_marks` keeps what was sent; the migration's quiet pass marks how things
   stood, so nothing old is announced. **Don't name a plpgsql variable `business_hours`** (set_store_settings already
   has one called `hours`: that's why the column isn't called hours). Test: timed_notifications_test.sql (test_now).
-- **Subscriptions step 1 (migration 0033; DEV ONLY until after the Dec 1 cutover settles; design:
+- **Subscriptions step 3-4 (2026-12-04; migrations 0038 billing + 0039 trial_claims policy, DEV ONLY; `billing` Edge
+  Function deployed on dev with `--no-verify-jwt`; keys: `sh scripts/push-billing-secrets.sh` from
+  `~/.smart-scan/billing.env`, dev only, BILLING_ENV=sandbox).** Stripe Billing via RevenueCat (our own Stripe Checkout;
+  RevenueCat customer = `store:<uuid>`). `billing` actions (owner token, checked by `billing_check`): checkout (adds
+  7 trial days only when `trial` = eligible; holds the number 30 min), refresh (sessionId → POST /v1/receipts with the
+  Stripe subscription, then sync), portal (Stripe customer portal). Webhook: body `event` + Authorization =
+  REVENUECAT_WEBHOOK_AUTH → `service_log_billing_event` (dedupe by event id) → sync → done. Sync = RevenueCat v2
+  `customers/{id}/subscriptions` (environment = BILLING_ENV) → `rowFrom` (`billing/state.ts`) →
+  `service_set_subscription` with `fromProvider` (never touches comp; none after a plan = expired; billing problem
+  time kept; trialing claims the trial). Trial claims: HMAC-SHA256 of the retailer number's digits, key in Vault
+  `trial_claims_key`; helpers `app.trial_fingerprint/trial_state/trial_claim` are postgres-owned (in db-audit's
+  allowed list). New columns: provider_customer, ever_subscribed. Not built yet: nightly re-check, Choose Who Stays /
+  pausing on a downgrade, refund = at once (v2 has no refund field: a refund gets the 48 h margin for now), the
+  production price ids (PRICES.production in index.ts), prod.
+- **Subscriptions step 1 (migration 0033; dev 2026-11-20, **prod 2026-12-04** after a rolled-back rehearsal: every patch anchor found, all 204 functions then matched dev; prod audit clean; design:
   `~/.claude/plans/smart-scan-subscriptions-design.md`):** `app.store_subscriptions` (one row per store, set only with
   the service key: `service_set_subscription`), `app.store_access(store)` = pro | basic | read_only (comp = Pro;
   trial = Pro; 48 h margin after `period_end` / `trial_end`; billing_issue keeps the plan; expired / none / no row =
