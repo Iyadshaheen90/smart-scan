@@ -34,14 +34,14 @@ Frontend (`src/`, plain HTML + JS, no build):
 - **Design rule (owner 2026-10-29):** every UI change is designed like a senior UI designer with 20+ years would: clean,
   clutter free, modern, professional, user friendly. Decide hierarchy and grouping first; check a phone-size screenshot.
 - **Look (owner's redesign 2026-09-28):** always dark; `style.css` tokens on `:root`; cards, chips, `.tile-card`, `.list-card`.
-  `nav.js` fills `<header class="app-header" data-title=…>` (store name or a `data-back` link, title, name pill → More) and
+  `nav.js` fills `<header class="app-header" data-title=…>` (store name or a `data-back` link, title, user button → More: a 44px circle with the username's first letter, full name in its title / aria-label, owner 2026-12-04; it replaced the name pill) and
   `<nav class="tabbar" data-active=…>`: owner Home · Scan (Close Day) · Stock · Reports (→ `reports.html`) · More; employee Home · Slots · More.
-  The slot page (`activate.html`) has a back pill (`.back`: chevron + label, 44px tall, styled like the name pill and on
-  one row with it, title underneath; owner 2026-09-30) instead of the tab bar; login/setup have no tab bar. Slots, Settling,
+  The slot page (`activate.html`) has a back pill (`.back`: chevron + label, 44px tall, on
+  one row with the user button, title underneath; owner 2026-09-30) instead of the tab bar; login/setup have no tab bar. Slots, Settling,
   Full pack sales and Shift Closure have a **Home** back pill → index.html (owner 2026-10-04; on Slots owner only, via
-  `data-back-role="owner"`, since employees reach Slots from the tab bar). With a back pill the header is a grid: the name pill always stays top right on the
-  same row, and a back pill text too long for the space left ("Shipments Received" next to a long username) shrinks to fit
-  (`fitBackLabels` in nav.js) rather than pushing the name pill down (owner 2026-10-13). `icons.js` inline
+  `data-back-role="owner"`, since employees reach Slots from the tab bar). With a back pill the header is a grid: the user button always stays top right on the
+  same row, and a back pill text too long for the space left shrinks to fit
+  (`fitBackLabels` in nav.js; rare since the one-letter button) rather than pushing the user button down (owner 2026-10-13). `icons.js` inline
   line icons (`icon(name)`, `data-icon`). Owner's rule: numbers are never cut off — put `fit` on the box and call
   `fitText`/`fitNumbers` (nav.js) after filling it; grids use `minmax(0, 1fr)`. Pages with the tab bar get
   `body.has-tabbar` bottom padding and `scroll-padding-bottom`, so scrolled-to buttons stop above the bar. The tab bar is a floating dark-glass pill (owner 2026-11-05; 64px tall); anything that stays above it is measured from `--tabbar-clear` in `style.css`. Dialogs sit above it (z-index).
@@ -170,7 +170,7 @@ Frontend (`src/`, plain HTML + JS, no build):
   as Read (`markNotificationsRead { all }`), a tap marks it read (`{ ids }`) then opens its page. Header gear
   (`data-gear` in nav.js) → `notification-settings.html`: the person's switches (`notificationSettings.switches`; Trial and
   Billing only with `session.subscription`), each saves at once (`saveNotificationSettings { off }`), Hide Dollar Amounts
-  (owner), Quiet Hours pop-up. **The bell** (nav.js `showsBell`, `refreshBell`): left of the name pill on Home, Reports,
+  (owner), Quiet Hours pop-up. **The bell** (nav.js `showsBell`, `refreshBell`): left of the user button on Home, Reports,
   More and the employee's Slots (never beside a back pill), count from `notificationCount` (last count per store kept
   in sessionStorage, "9+"). More → Account → Notifications (`db-only`). Events the page tells the server (`tellServer`
   in api.js): Close Not Sent on a `wrong_day` refusal (sendPendingClose, close.html submitShift), Theft Report Sent
@@ -330,7 +330,7 @@ Backend (`src/apps-script/`, pushed with clasp; all files share one global scope
   `adjustBackStock` (Add pack: `change` packs; more → Shipments row, source "add pack"; fewer → ReserveAdjustments, reason
   "adjust"), `removeBackStock`, `endGame`, `bringBackGame`
 
-**Back pills (owner's rule 2026-10-13):** the name pill always stays at the top right, on the same row as a back pill, on
+**Back pills (owner's rule 2026-10-13):** the user button always stays at the top right, on the same row as a back pill, on
 every page. Never let a back pill push it down or sideways. Add a back pill only through the header
 (`data-back` / `data-back-label`, or set those in an inline script before nav.js, like the report `?date=` views), never
 by hand-made markup, so it gets the grid layout and `fitBackLabels` (long text shrinks to fit). Keep labels short (the

@@ -79,7 +79,7 @@ that applies to almost every change belongs below.
   Pages follow it (sw v79); the database's own messages too (migration 0034). Parity tests match refusals by code.
 - **Numbers are never cut off:** `fit` on the box + `fitText`/`fitNumbers` (nav.js); grids use `minmax(0, 1fr)`.
 - **Wording:** Title Case for titles, buttons, labels, tabs, chips; sentences stay sentence case.
-- **Back pills only through the header** (`data-back` / `data-back-label`); the name pill always stays top right.
+- **Back pills only through the header** (`data-back` / `data-back-label`); the user button (one letter, owner 2026-12-04) always stays top right.
 - **Third-party tool:** never claim lottery approval; no game names, lottery logos or ticket pictures anywhere; screens
   say "the lottery", never the state lottery's name (owner 2026-12-01, legal; not even in code comments).
 - **Employees never see dollars** (server strips them; pages hide them; also in Help & FAQ).

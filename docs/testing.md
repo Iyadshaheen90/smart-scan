@@ -31,7 +31,7 @@ node test/browser/db-report.js            # Report a Problem + Store Info on the
 node test/browser/camera-revive.js        # camera un-freezes after Clear all / a pause / being shut off; stays off once closed
 node test/browser/backstock-fullpack.js # Full pack sale mode: ?mode=fullpack, pop-up, Sell/Cancel, refusals, draft kept (real backend code)
 node test/browser/full-packs.js          # Full pack sales page: totals, cards, Undo, none after close, empty month (real backend code)
-node test/browser/home-pill.js            # back pills: Home pill (Slots owner only, Settling, Full pack sales, Shift Closure); every back pill page keeps the name pill top right
+node test/browser/home-pill.js            # back pills: Home pill (Slots owner only, Settling, Full pack sales, Shift Closure); every back pill page keeps the user button top right, back label at full size
 node test/browser/try-again.js            # Try again on Slots, Back stock, Months when loading fails; Back stock camera starts after
 node test/browser/sw-offline.js           # real service worker: every file saved on install; offline Slots shows Try again
 node test/browser/sw-cache-first.js       # real service worker: opens with no answer from the server; a deploy downloads as one set (?v=), shows from the next page, old set deleted; back to the front checks
