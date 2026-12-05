@@ -19,6 +19,7 @@ const SUBS = {
   basic: { access: 'basic', status: 'active', plan: 'basic', trialEndsOn: null, renewsOn: soon(20), willRenew: true, source: 'stripe', canBuy: true },
   ending: { access: 'pro', status: 'active', plan: 'pro', trialEndsOn: null, renewsOn: soon(9), willRenew: false, source: 'app_store', canBuy: true },
   trial: { access: 'pro', status: 'trialing', plan: 'basic', trialEndsOn: soon(2), renewsOn: null, willRenew: true, source: 'play_store', canBuy: true },
+  trialEnding: { access: 'pro', status: 'trialing', plan: 'pro', trialEndsOn: soon(6), renewsOn: null, willRenew: false, source: 'stripe', canBuy: true },
   problem: { access: 'pro', status: 'billing_issue', plan: 'pro', trialEndsOn: null, renewsOn: soon(-1), willRenew: true, source: 'stripe', canBuy: true },
   ended: { access: 'read_only', status: 'expired', plan: 'pro', trialEndsOn: null, renewsOn: soon(-5), willRenew: false, source: 'stripe', canBuy: true },
   none: { access: 'read_only', status: 'none', plan: null, trialEndsOn: null, renewsOn: null, willRenew: false, source: null, canBuy: true },
@@ -127,6 +128,7 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
     // ---- More → Subscription: each state ----
     const states = [
       ['basic', 'Basic', 'Active', `Renews ${''}`], ['ending', 'Pro', 'Ending', 'Ends '], ['trial', 'Basic', 'Free Trial', 'Free trial ends '],
+      ['trialEnding', 'Pro', 'Ending', 'Free trial ends '],
       ['problem', 'Pro', 'Payment Problem', 'Update your payment to keep your plan.'], ['ended', 'Pro', 'Ended', 'Saving is off.'],
       ['comp', 'Pro', 'Free', 'Free for this store, with every Pro feature.'],
     ];
@@ -153,6 +155,9 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
     await as('owner', SUBS.trial, 'index.html');
     assert.equal(await text(page, '#planBanner'), `Free trial ends ${await page.evaluate((d) => planDay(d), SUBS.trial.trialEndsOn)}. Plans`);
     await shot('home-trial-banner');
+    // A cancelled trial shows its end every day, not only in the last 3.
+    await as('owner', SUBS.trialEnding, 'index.html');
+    assert.equal(await text(page, '#planBanner'), `Free trial ends ${await page.evaluate((d) => planDay(d), SUBS.trialEnding.trialEndsOn)}. Plans`);
     await as('owner', SUBS.ended, 'index.html');
     assert.equal(await text(page, '#planBanner'), 'Your subscription has ended. Saving is off. See Plans');
     await as('employee', SUBS.ended, 'index.html');

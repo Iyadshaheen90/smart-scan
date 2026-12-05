@@ -225,6 +225,10 @@ function planBanner(sub, owner) {
   }
   if (!owner) return null;
   if (sub.status === 'billing_issue') return { text: 'Payment problem. Update your payment.', action: 'Fix', href: 'subscription.html', kind: 'amber' };
+  // A cancelled trial: say so every day until it ends, as for a cancelled paid plan.
+  if (sub.status === 'trialing' && !sub.willRenew && sub.trialEndsOn) {
+    return { text: `Free trial ends ${planDay(sub.trialEndsOn)}.`, action: 'Plans', href: 'plans.html', kind: 'amber' };
+  }
   if (sub.status === 'trialing' && sub.trialEndsOn) {
     const days = Math.round((new Date(`${sub.trialEndsOn}T12:00:00`) - new Date()) / 86400000);
     if (days <= 3) return { text: `Free trial ends ${planDay(sub.trialEndsOn)}.`, action: 'Plans', href: 'plans.html', kind: 'amber' };
