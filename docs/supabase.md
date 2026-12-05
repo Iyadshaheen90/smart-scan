@@ -185,6 +185,14 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   allowed list). New columns: provider_customer, ever_subscribed. Not built yet: nightly re-check, Choose Who Stays /
   pausing on a downgrade, refund = at once (v2 has no refund field: a refund gets the 48 h margin for now), the
   production price ids (PRICES.production in index.ts), prod.
+  Dashboards (sandbox, owner set up 2026-12-05): Stripe webhook destination "RevenueCat (sandbox)" with the 6 events
+  (checkout.session.completed, customer.subscription.created/updated/deleted, invoice.updated, charge.refunded) →
+  RevenueCat's endpoint; RevenueCat Web → Smart Scan (Stripe) → External purchase tracking: Track new purchases ON,
+  detection = metadata `app_user_id`, Stripe Webhook Secret set. Stripe Customer portal: card, invoices, email +
+  address, cancel at period end + reasons; switch plans / quantities OFF (until Choose Who Stays). No RevenueCat
+  offering needed (our own plans page). End-to-end test 2026-12-05 passed via `node scripts/preview-wizard.js` (open
+  on the Mac: checkout only returns to localhost): buy (card 4242…) → INITIAL_PURCHASE → pro / trialing in seconds;
+  portal Cancel → CANCELLATION → will_renew false; Restore. A cancelled trial shows Ending + "Doesn't renew." (`a8b983b`).
 - **Subscriptions step 1 (migration 0033; dev 2026-11-20, **prod 2026-12-04** after a rolled-back rehearsal: every patch anchor found, all 204 functions then matched dev; prod audit clean; design:
   `~/.claude/plans/smart-scan-subscriptions-design.md`):** `app.store_subscriptions` (one row per store, set only with
   the service key: `service_set_subscription`), `app.store_access(store)` = pro | basic | read_only (comp = Pro;
