@@ -125,6 +125,16 @@ set local request.jwt.claims = '{"role": "service_role"}';
 do $$
 declare a uuid := '00000000-0000-4000-8000-0000000000ba'; r jsonb;
 begin
+  -- Ended within the margin (RevenueCat lists no plan then): the plan is kept (migration 0042), so Pro stays Pro.
+  r := public.service_set_subscription(a, jsonb_build_object('status', 'active', 'plan', 'pro', 'source', 'stripe',
+    'periodEnd', now() + interval '10 days', 'fromProvider', true));
+  r := public.service_set_subscription(a, jsonb_build_object('status', 'active', 'source', 'stripe', 'willRenew', false,
+    'periodEnd', now() - interval '1 minute', 'fromProvider', true));
+  assert r @> '{"status": "active", "plan": "pro", "access": "pro", "willRenew": false}', 'kept the plan: ' || r::text;
+  -- Refunded and ended: expired at once, read-only (billing sends expired; no margin).
+  r := public.service_set_subscription(a, jsonb_build_object('status', 'expired', 'source', 'stripe',
+    'periodEnd', now() - interval '1 minute', 'fromProvider', true));
+  assert r @> '{"status": "expired", "plan": "pro", "access": "read_only"}', 'refund: ' || r::text;
   -- RevenueCat says nothing any more: ended, not "never had one".
   r := public.service_set_subscription(a, '{"status": "none", "fromProvider": true}');
   assert r @> '{"status": "expired", "access": "read_only"}', r::text;
@@ -180,5 +190,5 @@ begin
 end $$;
 reset role;
 
-select 'billing: owner only, trial once per number (held, claimed, outlives the store), comp untouched, none → expired, messages once, private tables' as result;
+select 'billing: owner only, trial once per number (held, claimed, outlives the store), comp untouched, plan kept after the end, refund = read-only at once, none → expired, messages once, private tables' as result;
 rollback;

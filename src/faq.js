@@ -874,6 +874,61 @@ const FAQ = [
           ar: 'More ← Subscription ← Change Plan تعرض الخطتين مع الأسعار.\n- Basic: المسح والإغلاقات والمخزون والتقارير، وإغلاق وردية واحد في اليوم، وموظفان.\n- Pro: كل ما في Basic، بالإضافة إلى إغلاقات ورديات بلا حد، وحتى 10 موظفين، وSettling وTheft Report وReady to Restock.\nيمكن للمتجر الجديد الذي أدخل Retailer Number أن يبدأ بـ 7 أيام مجاناً مع كل ما في Pro.',
         },
       },
+      // Buying (2026-12-08): website checkout, trial, Manage Subscription, switching, payment problems, refunds.
+      {
+        id: 'buy-plan', who: 'owner', backend: 'supabase', plans: true, go: 'plans.html',
+        q: { en: 'How do I buy a plan?', es: '¿Cómo compro un plan?', ar: 'كيف أشتري خطة؟' },
+        a: {
+          en: 'More → Subscription → Change Plan (See Plans when you have none). Pick Monthly or Yearly, tap Choose Basic or Choose Pro, and pay by card on the secure payment page. You come back to Subscription with your plan. If it doesn\'t show, tap Restore Purchases.',
+          es: 'More → Subscription → Change Plan (See Plans si no tienes ninguno). Elige Monthly o Yearly, toca Choose Basic o Choose Pro y paga con tarjeta en la página de pago segura. Vuelves a Subscription con tu plan. Si no aparece, toca Restore Purchases.',
+          ar: 'More ← Subscription ← Change Plan (أو See Plans إذا لم تكن لديك خطة). اختر Monthly أو Yearly، واضغط Choose Basic أو Choose Pro، وادفع بالبطاقة في صفحة الدفع الآمنة. تعود إلى Subscription وخطتك ظاهرة. إذا لم تظهر، اضغط Restore Purchases.',
+        },
+      },
+      {
+        id: 'free-trial', who: 'owner', backend: 'supabase', plans: true,
+        q: { en: 'How does the free trial work?', es: '¿Cómo funciona la prueba gratis?', ar: 'كيف تعمل التجربة المجانية؟' },
+        a: {
+          en: '7 days free with everything in Pro, once per Retailer Number. Enter it first under More → Retailer Number. You pick Basic or Pro and add a card; that plan starts when the trial ends unless you cancel before. After a Basic trial, Pro features stop and 2 employees stay on.',
+          es: '7 días gratis con todo lo de Pro, una vez por Retailer Number. Escríbelo primero en More → Retailer Number. Eliges Basic o Pro y agregas una tarjeta; ese plan empieza cuando termina la prueba, a menos que canceles antes. Después de una prueba de Basic, las funciones de Pro se apagan y se quedan 2 empleados.',
+          ar: '7 أيام مجاناً مع كل ما في Pro، مرة واحدة لكل Retailer Number. أدخله أولاً من More ← Retailer Number. تختار Basic أو Pro وتضيف بطاقة؛ تبدأ تلك الخطة عند انتهاء التجربة إلا إذا ألغيت قبلها. بعد تجربة Basic تتوقف ميزات Pro ويبقى موظفان.',
+        },
+      },
+      {
+        id: 'manage-plan', who: 'owner', backend: 'supabase', plans: true, go: 'subscription.html',
+        q: { en: 'How do I update my card or cancel?', es: '¿Cómo cambio mi tarjeta o cancelo?', ar: 'كيف أغيّر بطاقتي أو ألغي الاشتراك؟' },
+        a: {
+          en: 'More → Subscription → Manage Subscription opens a secure page: change your card, see invoices, or cancel. After you cancel, your plan keeps working until the paid time ends. A cancelled trial runs to its end.',
+          es: 'More → Subscription → Manage Subscription abre una página segura: cambia tu tarjeta, ve tus facturas o cancela. Después de cancelar, tu plan sigue funcionando hasta que termina el tiempo pagado. Una prueba cancelada sigue hasta su final.',
+          ar: 'More ← Subscription ← Manage Subscription تفتح صفحة آمنة: غيّر بطاقتك، أو اطّلع على الفواتير، أو ألغِ الاشتراك. بعد الإلغاء تبقى خطتك تعمل حتى ينتهي الوقت المدفوع. التجربة الملغاة تستمر حتى نهايتها.',
+        },
+      },
+      {
+        id: 'switch-plan', who: 'owner', backend: 'supabase', plans: true, go: 'subscription.html',
+        q: { en: 'How do I switch between Basic and Pro?', es: '¿Cómo cambio entre Basic y Pro?', ar: 'كيف أنتقل بين Basic وPro؟' },
+        a: {
+          en: 'More → Subscription → Manage Subscription, then change your plan there. Moving up starts right away; you pay the difference for the rest of this period. Moving down, or from yearly to monthly, starts when the paid time ends.',
+          es: 'More → Subscription → Manage Subscription, y cambia tu plan ahí. Subir de plan empieza de inmediato; pagas la diferencia por el resto de este periodo. Bajar de plan, o pasar de anual a mensual, empieza cuando termina el tiempo pagado.',
+          ar: 'More ← Subscription ← Manage Subscription، ثم غيّر خطتك هناك. الانتقال إلى خطة أعلى يبدأ فوراً، وتدفع الفرق عن باقي هذه الفترة. الانتقال إلى خطة أقل، أو من سنوي إلى شهري، يبدأ عند انتهاء الوقت المدفوع.',
+        },
+      },
+      {
+        id: 'payment-problem', who: 'owner', backend: 'supabase', plans: true, go: 'subscription.html',
+        q: { en: 'What if a payment doesn\'t go through?', es: '¿Qué pasa si un pago no se completa?', ar: 'ماذا لو لم ينجح الدفع؟' },
+        a: {
+          en: 'Your plan keeps working while your card is tried again. Home shows Payment problem: tap Fix, then Manage Subscription, and update your card.',
+          es: 'Tu plan sigue funcionando mientras se vuelve a intentar el cobro. Home muestra Payment problem: toca Fix, luego Manage Subscription, y actualiza tu tarjeta.',
+          ar: 'تبقى خطتك تعمل بينما تتم إعادة محاولة الدفع من بطاقتك. تظهر في Home رسالة Payment problem: اضغط Fix، ثم Manage Subscription، وحدّث بطاقتك.',
+        },
+      },
+      {
+        id: 'refund', who: 'owner', backend: 'supabase', plans: true, go: 'report.html',
+        q: { en: 'Can I get a refund?', es: '¿Puedo obtener un reembolso?', ar: 'هل يمكنني استرداد المبلغ؟' },
+        a: {
+          en: 'Ask with More → Report a Problem. A refunded plan ends right away: saving stops, and reports and downloads still work.',
+          es: 'Pídelo en More → Report a Problem. Un plan reembolsado termina de inmediato: se deja de guardar, y los reportes y las descargas siguen funcionando.',
+          ar: 'اطلب ذلك من More ← Report a Problem. الخطة المستردّة تنتهي فوراً: يتوقف الحفظ، وتبقى التقارير والتنزيلات تعمل.',
+        },
+      },
       {
         id: 'upgrade-pro', who: 'everyone', backend: 'supabase', plans: true,
         q: { en: 'Why does it say Upgrade to Pro?', es: '¿Por qué dice Upgrade to Pro?', ar: 'لماذا تظهر رسالة Upgrade to Pro؟' },

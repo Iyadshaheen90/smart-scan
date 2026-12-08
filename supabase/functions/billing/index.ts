@@ -25,7 +25,7 @@
 // Deploy: npx --yes supabase@2.122.0 functions deploy billing --use-api --no-verify-jwt
 //   (no JWT check by Supabase: RevenueCat can't send one. Owner calls are checked by billing_check with their token.)
 
-import { rowFrom } from './state.ts';
+import { refundedEnds, rowFrom } from './state.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -110,9 +110,25 @@ async function rcSubscriptions(storeId: string): Promise<any[]> {
   return (data.items || []).filter((s: any) => s.environment === ENV);
 }
 
+// v1's subscriptions (keyed by product), only for refunded_at (state.ts refundedEnds). The Stripe public key reads it
+// (sandbox 2026-12-08). If it can't be read, the sync goes on without it: a refund then gets the 48-hour margin.
+async function rcV1Subscriptions(storeId: string): Promise<Record<string, any> | null> {
+  try {
+    const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId(storeId))}`,
+      { headers: { Authorization: `Bearer ${RC_STRIPE_PUBLIC}`, 'X-Platform': 'stripe' } });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) { console.error('revenuecat v1 subscriber', res.status); return null; }
+    return (data.subscriber && data.subscriber.subscriptions) || {};
+  } catch (e) {
+    console.error('revenuecat v1 subscriber', String(e).slice(0, 200));
+    return null;
+  }
+}
+
 // Ask RevenueCat, write the row. Returns the page's subscription.
 async function sync(storeId: string, extra: Record<string, unknown> = {}) {
-  const row = rowFrom(await rcSubscriptions(storeId));
+  const [subs, v1] = await Promise.all([rcSubscriptions(storeId), rcV1Subscriptions(storeId)]);
+  const row = rowFrom(subs, Date.now(), refundedEnds(v1));
   return await rpc('service_set_subscription', { p_store: storeId, req: { ...row, ...extra, fromProvider: true } }, SERVICE);
 }
 

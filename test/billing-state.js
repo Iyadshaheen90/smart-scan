@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { rowFrom } = await import('../supabase/functions/billing/state.ts');
+  const { rowFrom, refundedEnds } = await import('../supabase/functions/billing/state.ts');
   const NOW = Date.UTC(2026, 11, 4, 23, 16);
   const DAY = 864e5;
   const ent = (key) => ({ items: [{ lookup_key: key, object: 'entitlement', state: 'active' }] });
@@ -45,5 +45,21 @@ const assert = require('node:assert/strict');
   assert.equal(rowFrom([{ ...paid, store: 'promotional' }], NOW).source, null);
   // Status "unknown": gives_access decides (RevenueCat's rule).
   assert.equal(rowFrom([{ ...paid, status: 'unknown' }], NOW).status, 'active');
+  // Refunds (shapes from the sandbox test 2026-12-08: v1 expires_date in whole seconds, refunded_at set).
+  const endedNow = { ...ended, current_period_ends_at: NOW - 60e3, ends_at: NOW - 60e3 };
+  const v1 = (expires, refundedAt) => ({ prod_x: { expires_date: new Date(expires).toISOString().replace(/\.\d{3}Z$/, 'Z'), refunded_at: refundedAt,
+    unsubscribe_detected_at: null } });
+  assert.deepEqual(refundedEnds(v1(NOW - 60e3, '2026-12-04T23:10:00Z')), [NOW - 60e3]);
+  assert.deepEqual(refundedEnds(v1(NOW - 60e3, null)), []);
+  assert.deepEqual(refundedEnds(null), []);
+  // Refunded and ended: expired at once (no 48-hour margin).
+  assert.deepEqual([rowFrom([endedNow], NOW, refundedEnds(v1(NOW - 60e3, 'x'))).status,
+    rowFrom([endedNow], NOW, refundedEnds(v1(NOW - 60e3, 'x'))).willRenew], ['expired', false]);
+  // Ended without a refund: the margin as before.
+  assert.equal(rowFrom([endedNow], NOW, refundedEnds(v1(NOW - 60e3, null))).status, 'active');
+  // Refunded but still giving access (a goodwill refund in Stripe): unchanged.
+  assert.equal(rowFrom([paid], NOW, refundedEnds(v1(paid.ends_at, 'x'))).status, 'active');
+  // An older refunded subscription doesn't touch a newer one that ended normally.
+  assert.equal(rowFrom([endedNow], NOW, [NOW - 40 * DAY]).status, 'active');
   console.log('billing-state: all pass');
 })().catch((e) => { console.error(e); process.exit(1); });

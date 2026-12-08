@@ -200,8 +200,20 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   is `needs_pro`. `choose_who_stays { usernames }` (owner, lock_store_any, ≤ 2 active employees: `too_many` /
   `not_found` / `bad_request`; [] = back to the longest) answers users_json. users_json adds `paused`,
   `staysOnBasic`; subscription_json adds `employeesOver` (owner of the entered store; Basic or a Basic trial; else 0).
-  Not built yet: refund = at once (v2 has no refund field: a refund gets the 48 h margin for now), the
-  production price ids (PRICES.production in index.ts), prod.
+  **Refunds (dev 2026-12-08; owner decision: read-only at once):** v2 has no refund field, so `sync` also reads v1
+  `GET /v1/subscribers/{id}` with the Stripe public key (`refunded_at` per subscription; if it fails, the sync goes on
+  and a refund gets the margin). `state.ts` `refundedEnds` + `rowFrom(subs, now, refunded)`: ended and refunded =
+  expired at once; refunded but still giving access (a goodwill refund) = unchanged. Sandbox test 2026-12-08: a Stripe
+  refund alone → CANCELLATION / CUSTOMER_SUPPORT, the subscription keeps running and would renew; cancelling it then
+  sends CANCELLATION + EXPIRATION / UNSUBSCRIBE (so the messages can't tell; refunded_at can). **To refund in Stripe:
+  refund the payment(s) AND cancel the subscription immediately** (refund only = goodwill, the plan keeps going).
+  **Migration 0042:** an ended subscription has no entitlements at RevenueCat; from the provider, no plan keeps the
+  row's plan (else Pro read as Basic during the 48 h margin). **Switching plans (Stripe sandbox portal, set by API
+  2026-12-08, owner OK):** `bpc_1UjNeOHonXduszlOOzre6PCw` subscription_update on: the 4 prices, always_invoice,
+  at period end for decreasing_item_amount + shortening_interval, continue_trial. Sandbox: Basic → Pro =
+  PRODUCT_CHANGE + RENEWAL → pro at once; a scheduled downgrade sends nothing (stays Pro, will_renew) until the
+  period ends (the renewal then is untested: needs a Stripe test clock). Same settings needed on live Stripe.
+  Not built yet: the production price ids (PRICES.production in index.ts), prod.
   Dashboards (sandbox, owner set up 2026-12-05): Stripe webhook destination "RevenueCat (sandbox)" with the 6 events
   (checkout.session.completed, customer.subscription.created/updated/deleted, invoice.updated, charge.refunded) →
   RevenueCat's endpoint; RevenueCat Web → Smart Scan (Stripe) → External purchase tracking: Track new purchases ON,
