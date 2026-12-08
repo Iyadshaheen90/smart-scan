@@ -26,12 +26,14 @@ Apps Script + Google Sheets backend is locked as a read-only archive (`unlock` +
 - Ready to Restock (Pro, database only, migration 0031, live): `restock.html`, Home card, Slots row, the oldest pack
   on the slot page, a warning right at the scan for another game or a newer pack (`#scanWarn`; Activate Several
   shows Use This Pack Anyway). Pro features check `app.has_pro` (= migration 0033's `store_access()` is pro; dev + prod). Details: `docs/supabase.md`, `docs/business-rules.md`.
-- **Subscriptions:** step 1 (migration 0033, live on prod 2026-12-04; Route 66 Liquor = comp): read-only is in `app.lock_store()`; a save a read-only store must still allow calls
-  `app.lock_store_any()` instead. Step 2 pages are live but show only when the session has `subscription`:
-  `plans.html`, `subscription.html`, the Upgrade to Pro pop-up (`showPlanPopup`; a page's own background call to a
-  Pro-only action passes `api(action, params, { quiet: true })`: no pop-up), Home `#planBanner`. Steps 3-4 (website buying via
-  Stripe + RevenueCat, `billing` Edge Function, migrations 0038-0039; nightly re-check 0040; Choose Who Stays 0041; refunds + plan kept 0042) are **LIVE on prod 2026-12-08** (owner OK; pages sw v92) with buying still closed: prod has no payment keys or live prices yet (BILLING_ENV=production only), so nothing can be charged until Stripe live mode is set up. See
-  docs/supabase.md "Subscriptions step 3-4" / "step 1", docs/code-map.md.
+- **Subscriptions (LIVE on prod, buying closed; migrations 0033, 0038-0042, `billing` Edge Function, sw v92):**
+  read-only is in `app.lock_store()` (saves a read-only store must still allow use `app.lock_store_any()`); pages
+  show only with `subscription` in the session: `plans.html`, `subscription.html`, Upgrade to Pro pop-up
+  (`showPlanPopup`; background Pro calls pass `{ quiet: true }`), Home `#planBanner`. Website buying = Stripe via
+  RevenueCat; nightly re-check (pg_cron → `billing` recheck); Choose Who Stays in Manage Employees (Basic: employees
+  beyond 2 paused, worked out live); refunded + ended = read-only at once (**to refund in Stripe: refund AND cancel
+  now**). Route 66 Liquor = comp. Prod has no payment keys / live prices yet: **next = real payments** once the owner
+  picks the name + sales tax (steps in docs/supabase.md "Subscriptions step 3-4"). docs/code-map.md for pages.
 - **Find a Slot (live, pages only):** a quiet floating magnifier on Slots opens a full-screen search of the loaded
   slots by game or pack number (every box, tickets left as of the last close). docs/code-map.md `slots.html`.
 - **Sign in by username (live, migration 0032 + `signin` Edge Function):** one "Email or Username" box; the phone
@@ -114,6 +116,7 @@ npx @google/clasp push -f                 # push backend (clasp isn't installed 
 npx @google/clasp update-deployment AKfycbynoVRwuSj_n5VLMy4R3ZtfaPY4PMIzV0yrjCW-UU8hSlpfBmXhKu4Dy-SzcQ9pXtGJ -d "<what changed>"
 git push origin main                      # publishes the pages (GitHub Pages, ~1 min)
 ```
+Migrations that patch functions use `create or replace function pg_temp.patch` (`db push` runs all pending in one session).
 After any migration: `node scripts/db-audit.js` (dev; `--prod` for the live one) must print "Nothing out of place".
 Auto mode blocks `db push` (dev too): give the owner the command to run with `!`; dry-run (`--dry-run`) first for prod.
 Dev (Free) is kept from pausing by `.github/workflows/dev-keep-awake.yml` (daily); this Mac's GitHub token can't push
