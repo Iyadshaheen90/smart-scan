@@ -213,7 +213,14 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   at period end for decreasing_item_amount + shortening_interval, continue_trial. Sandbox: Basic → Pro =
   PRODUCT_CHANGE + RENEWAL → pro at once; a scheduled downgrade sends nothing (stays Pro, will_renew) until the
   period ends (the renewal then is untested: needs a Stripe test clock). Same settings needed on live Stripe.
-  Not built yet: the production price ids (PRICES.production in index.ts), prod.
+  **Prod 2026-12-08 (owner OK):** 0038-0042 pushed (rehearsed rolled back first; audit clean, 42 migrations, 215
+  functions = dev), `billing` deployed with only BILLING_ENV=production (no keys: checkout answers "Pick a plan."),
+  prod Vault `billing_function_url` set, job run by hand → 200 checked 0. **Left for real payments:** Stripe live
+  mode (business, bank, tax), live products + PRICES.production, live keys via a prod version of
+  push-billing-secrets.sh, RevenueCat production config + webhook, Stripe live webhook + portal settings as sandbox.
+  **Lesson:** `db push` runs every pending migration in ONE session, so two pending migrations that both
+  `create function pg_temp.patch` collide (0042 failed and rolled back on prod; pushed again alone, fine). New
+  migrations use `create or replace function pg_temp.patch`.
   Dashboards (sandbox, owner set up 2026-12-05): Stripe webhook destination "RevenueCat (sandbox)" with the 6 events
   (checkout.session.completed, customer.subscription.created/updated/deleted, invoice.updated, charge.refunded) →
   RevenueCat's endpoint; RevenueCat Web → Smart Scan (Stripe) → External purchase tracking: Track new purchases ON,
