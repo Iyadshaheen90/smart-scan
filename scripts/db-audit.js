@@ -19,10 +19,12 @@ const a = JSON.parse(out.slice(out.indexOf('{'))).rows[0].audit;
 // number and the HMAC key (both in Vault) and app.trial_claims, which has no policy, so only postgres reads it.
 // app.run_timed_notifications (migration 0037): the pg_cron job's entry; it only lists the stores (row security would
 // hide them) and hands each to app.timed_notifications, which runs as smart_scan_api inside that one store.
-const POSTGRES_PLAIN = ['app.fail', 'app.uid', 'app.current_store_id', 'app.run_timed_notifications'];
+// app.run_billing_recheck / public.service_billing_due (migration 0040): the nightly billing re-check reads its key
+// and the billing function's address from Vault and lists the due stores across every store; it writes nothing.
+const POSTGRES_PLAIN = ['app.fail', 'app.uid', 'app.current_store_id', 'app.run_timed_notifications', 'app.run_billing_recheck'];
 const POSTGRES_DEFINER = ['app.store_retailer_number', 'app.save_retailer_number', 'app.forget_retailer_number',
   'public.service_is_current_password', 'public.service_account_info', 'public.service_sign_in_check',
-  'app.trial_fingerprint', 'app.trial_state', 'app.trial_claim'];
+  'app.trial_fingerprint', 'app.trial_state', 'app.trial_claim', 'public.service_billing_due'];
 const problems = [];
 const counts = { signedIn: 0, serviceOnly: 0, internal: 0 };
 for (const f of a.functions) {

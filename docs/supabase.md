@@ -182,7 +182,15 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   `service_set_subscription` with `fromProvider` (never touches comp; none after a plan = expired; billing problem
   time kept; trialing claims the trial). Trial claims: HMAC-SHA256 of the retailer number's digits, key in Vault
   `trial_claims_key`; helpers `app.trial_fingerprint/trial_state/trial_claim` are postgres-owned (in db-audit's
-  allowed list). New columns: provider_customer, ever_subscribed. Not built yet: nightly re-check, Choose Who Stays /
+  allowed list). New columns: provider_customer, ever_subscribed. **Nightly re-check (migration 0040, dev
+  2026-12-08):** pg_cron `smart-scan-billing-recheck` at 11:17 UTC runs `app.run_billing_recheck()` (postgres), which
+  sends `{ action: 'recheck' }` to `billing` with pg_net, header `x-billing-recheck` = Vault `billing_recheck_key`
+  (made by the migration). `billing` hands the key to `service_billing_due` (postgres, service only; wrong key =
+  forbidden → 401), which lists trialing / active / billing_issue stores whose trial_end or period_end is within 3
+  days or passed; each is synced (4 at a time; one failure doesn't stop the rest) → `{ checked, failed }`. The
+  address is Vault `billing_function_url`, set once per project with `node scripts/billing-recheck-url.js` (`--prod`
+  at launch); without it the job does nothing. Answers: `select * from net._http_response` (kept ~6 h). Both
+  functions are in db-audit's allowed list. Not built yet: Choose Who Stays /
   pausing on a downgrade, refund = at once (v2 has no refund field: a refund gets the 48 h margin for now), the
   production price ids (PRICES.production in index.ts), prod.
   Dashboards (sandbox, owner set up 2026-12-05): Stripe webhook destination "RevenueCat (sandbox)" with the 6 events

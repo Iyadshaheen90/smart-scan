@@ -7,6 +7,11 @@
 -- Run: node test/db/run.js billing
 begin;
 
+-- Claims last forever, so a sandbox purchase on dev with one of these numbers would make the test fail: start clean
+-- (inside this transaction only).
+delete from app.trial_claims where fingerprint in (select encode(extensions.hmac(n, s.decrypted_secret, 'sha256'), 'hex')
+  from vault.decrypted_secrets s, unnest(array['123456', '654321']) n where s.name = 'trial_claims_key');
+
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000000b1', 'bill-a@test.invalid', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000000b2', 'bill-b@test.invalid', 'authenticated', 'authenticated'),

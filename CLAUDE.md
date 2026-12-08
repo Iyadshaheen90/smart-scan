@@ -30,7 +30,7 @@ Apps Script + Google Sheets backend is locked as a read-only archive (`unlock` +
   `app.lock_store_any()` instead. Step 2 pages are live but show only when the session has `subscription`:
   `plans.html`, `subscription.html`, the Upgrade to Pro pop-up (`showPlanPopup`; a page's own background call to a
   Pro-only action passes `api(action, params, { quiet: true })`: no pop-up), Home `#planBanner`. Steps 3-4 (website buying via
-  Stripe + RevenueCat, `billing` Edge Function, migrations 0038-0039) are on **dev only** (a prod `db push` would take them: not before the owner's OK), pages on branch `subscriptions-billing` only; sandbox end-to-end test passed 2026-12-05. See
+  Stripe + RevenueCat, `billing` Edge Function, migrations 0038-0039; nightly re-check 0040) are on **dev only** (a prod `db push` would take them: not before the owner's OK), pages on branch `subscriptions-billing` only; sandbox end-to-end test passed 2026-12-05. See
   docs/supabase.md "Subscriptions step 3-4" / "step 1", docs/code-map.md.
 - **Find a Slot (live, pages only):** a quiet floating magnifier on Slots opens a full-screen search of the loaded
   slots by game or pack number (every box, tickets left as of the last close). docs/code-map.md `slots.html`.

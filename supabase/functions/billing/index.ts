@@ -15,6 +15,10 @@
 //   From RevenueCat (Integrations → Webhooks; Authorization header = REVENUECAT_WEBHOOK_AUTH):
 //   POST { event: { id, type, app_user_id, original_app_user_id, aliases, environment, ... } } -> 200
 //
+//   From the nightly job (pg_cron + pg_net, migration 0040; header x-billing-recheck = the key in Vault):
+//   POST { action: 'recheck' } -> { ok, checked, failed }   syncs every store service_billing_due lists (ending within
+//           3 days or already ended), in case a RevenueCat message never came. 401 on a wrong key.
+//
 // RevenueCat's customer id for a store is `store:<store uuid>` (the store owns the purchase, not the person).
 // Secrets (sh scripts/push-billing-secrets.sh): STRIPE_SECRET_KEY, REVENUECAT_V2_SECRET_KEY, REVENUECAT_PROJECT_ID,
 // REVENUECAT_STRIPE_PUBLIC_KEY, REVENUECAT_WEBHOOK_AUTH, BILLING_ENV ('sandbox' on dev; 'production' on prod).
@@ -196,6 +200,22 @@ async function webhook(event: any) {
   }
 }
 
+// ---------- Nightly re-check ----------
+
+// The database checks the key and lists the stores; each is synced on its own, so one failure doesn't stop the rest.
+async function recheck(key: string) {
+  const due: string[] = await rpc('service_billing_due', { req: { key } }, SERVICE);
+  let failed = 0;
+  for (let i = 0; i < due.length; i += 4) {
+    const results = await Promise.allSettled(due.slice(i, i + 4).map((id) => sync(id)));
+    results.forEach((r, j) => {
+      if (r.status === 'rejected') { failed += 1; console.error('billing recheck', due[i + j], String(r.reason).slice(0, 300)); }
+    });
+  }
+  console.log(`billing recheck: ${due.length} checked, ${failed} failed`);
+  return { checked: due.length, failed };
+}
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const body = await request.json().catch(() => ({}));
@@ -205,6 +225,12 @@ Deno.serve(async (request) => {
       if (!sameSecret(auth, WEBHOOK_AUTH)) return answer({ ok: false }, 401);
       await webhook(body.event);
       return answer({ ok: true });
+    }
+    if (body && body.action === 'recheck') {
+      const key = request.headers.get('x-billing-recheck') || '';
+      if (!key) return answer({ ok: false }, 401);
+      try { return answer({ ok: true, ...(await recheck(key)) }); }
+      catch (e) { if (e instanceof ApiError && e.code === 'forbidden') return answer({ ok: false }, 401); throw e; }
     }
     const token = auth.replace(/^Bearer\s+/i, '');
     if (!token || token === ANON) throw new ApiError('unauthorized', 'Your session has ended. Please sign in again.');
