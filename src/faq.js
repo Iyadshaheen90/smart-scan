@@ -884,6 +884,16 @@ const FAQ = [
         },
       },
       {
+        // Choose Who Stays (owner 2026-12-08, migration 0041).
+        id: 'who-stays', who: 'owner', backend: 'supabase', plans: true, go: 'users.html',
+        q: { en: 'Why is an employee paused?', es: '¿Por qué un empleado está en pausa?', ar: 'لماذا تم إيقاف موظف مؤقتاً؟' },
+        a: {
+          en: 'Basic covers 2 employees. With more on, the others are paused: they can\'t sign in, and nothing of theirs is deleted. More → Manage Employees → Choose picks the 2 who stay; change it any time. Turning someone off or getting Pro un-pauses them. In a Basic free trial, everyone works until the trial ends.',
+          es: 'Basic incluye 2 empleados. Si hay más activos, los demás quedan en pausa: no pueden iniciar sesión y no se borra nada de ellos. More → Manage Employees → Choose elige los 2 que se quedan; puedes cambiarlo cuando quieras. Desactivar a alguien o pasar a Pro quita la pausa. En una prueba gratis de Basic, todos trabajan hasta que termina la prueba.',
+          ar: 'خطة Basic تشمل موظفَين. إذا كان هناك أكثر، يتم إيقاف الباقين مؤقتاً: لا يمكنهم تسجيل الدخول، ولا يُحذف شيء من بياناتهم. من More ← Manage Employees ← Choose اختر الموظفَين اللذين يبقيان، ويمكنك تغيير ذلك في أي وقت. إيقاف تشغيل أحدهم أو الانتقال إلى Pro يلغي الإيقاف. في التجربة المجانية لخطة Basic، يعمل الجميع حتى نهاية التجربة.',
+        },
+      },
+      {
         id: 'plan-ended', who: 'everyone', backend: 'supabase', plans: true,
         q: { en: 'What happens when the subscription ends?', es: '¿Qué pasa cuando termina la suscripción?', ar: 'ماذا يحدث عندما ينتهي الاشتراك؟' },
         a: {

@@ -116,6 +116,10 @@ Frontend (`src/`, plain HTML + JS, no build):
   `setup-owner.html` · `account.html` · `users.html` (owner; on the database an employee is added by username + email; each employee card has a switch per permission,
   `.perm-row` + `input.toggle` in style.css, saved at once with `setUserPermissions`, plus Turn All On/Off; folded under a
   "Permissions · N of 7 on" row, `details.perm-details`, closed at first and kept open across saves — owner 2026-10-08)
+  Choose Who Stays (owner 2026-12-08, database): `#staysBanner` (amber, Basic or a Basic trial with 3+ employees on) →
+  `#staysDialog` (a switch per active employee, at most 2 on, `chooseWhoStays`); tags "Employee · Paused" (dimmed
+  avatar) / "Pauses After Trial". Home's `planBanner` says the same from `subscription.employeesOver` (trial: ≤ 3 days
+  left). FAQ `who-stays`.
 - **Help & FAQ** (owner 2026-10-29; wording approved in the shared doc https://claude.ai/artifact/ARsEt2WzZjMjpJPYHzMSTD):
   `help.html` (More → Help & FAQ, everyone) shows `faq.js`: 10 sections, each item `{ id, who, backend?, go?, q, a }` in
   **English, Spanish and Arabic** (`HELP_LANGS`; the picker at the top, remembered per phone in `smartScanHelpLang`;

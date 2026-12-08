@@ -18,6 +18,8 @@
   <!-- Redesign (owner 2026-10-29): a short intro, Add Employee as one button that opens a pop-up, a clean card per
        person (initials, name, email, status chip, actions, folded permissions). -->
   <p class="sub">Everyone can close the day and view Slots. Turn on more for each person below; employees never see dollar amounts.</p>
+  <!-- Choose Who Stays (owner 2026-12-08): on Basic, or in a Basic trial, with more than 2 employees on. -->
+  <div id="staysBanner" class="plan-banner amber hidden"><span class="plan-banner-text"></span><button type="button" class="plan-banner-action" id="staysOpen">Choose</button></div>
   <button type="button" class="primary add-member" id="addOpen"><span data-icon="plus"></span>Add Employee</button>
 
   <!-- Saves and errors float above the tab bar and fade (a message above the list would move the switches under the
@@ -46,6 +48,20 @@
       <button type="submit" class="save">Add Employee</button>
     </div>
   </form>
+  </div>
+
+  <div id="staysDialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="staysTitle">
+  <div class="dialog form-dialog">
+    <div class="dialog-title" id="staysTitle">Choose Who Stays</div>
+    <p class="sub stays-sub">Basic covers 2 employees. The others are paused.</p>
+    <div id="staysList"></div>
+    <p class="stays-count" id="staysCount"></p>
+    <div id="staysMessage" class="message"></div>
+    <div class="dialog-buttons">
+      <button type="button" class="cancel" id="staysCancel">Cancel</button>
+      <button type="button" class="save" id="staysSave">Save</button>
+    </div>
+  </div>
   </div>
 
   <nav class="tabbar" data-active="more"></nav>
@@ -157,13 +173,36 @@
       return box;
     }
 
+    // Basic covers 2 employees (Pro 10). 'now' on Basic, 'trial' in a Basic trial (still Pro until it ends), else null.
+    const BASIC_EMPLOYEES = 2;
+    function basicState() {
+      const sub = storePlan();
+      if (!sub) return null;
+      if (sub.access === 'basic') return 'now';
+      if (sub.status === 'trialing' && sub.plan === 'basic') return 'trial';
+      return null;
+    }
+    const activeEmployees = (users) => users.filter((u) => u.role === 'employee' && u.active);
+
+    const staysBanner = document.getElementById('staysBanner');
+    function drawStays(users) {
+      const state = basicState();
+      const over = activeEmployees(users).length - BASIC_EMPLOYEES;
+      staysBanner.classList.toggle('hidden', !state || over < 1);
+      if (!state || over < 1) return;
+      staysBanner.querySelector('.plan-banner-text').textContent = state === 'now'
+        ? `${over} ${over === 1 ? 'employee is' : 'employees are'} paused. Basic covers 2.`
+        : `Basic covers 2 employees. ${over} ${over === 1 ? 'pauses' : 'pause'} after the trial.`;
+    }
+
     let lastUsers = [];
     function render(users) {
       lastUsers = users;
+      drawStays(users);
       listEl.innerHTML = '';
       for (const user of users) {
         const card = document.createElement('div');
-        card.className = 'card member-card' + (user.active ? '' : ' inactive');
+        card.className = 'card member-card' + (user.active ? '' : ' inactive') + (user.paused ? ' paused' : '');
 
         // Initials, name (and email), and a status chip: Owner green, Invited amber, Inactive red.
         const top = document.createElement('div');
@@ -193,6 +232,14 @@
         if (user.active && user.signedIn === false) {
           tag.textContent = `${role} · Invited`;
           tag.classList.add('days');
+        }
+        // Over Basic's 2 (Choose Who Stays): paused now, or once a Basic trial ends.
+        if (user.paused) {
+          tag.textContent = `${role} · Paused`;
+          tag.className = 'tag warn';
+        } else if (user.active && user.staysOnBasic === false && basicState() === 'trial') {
+          tag.textContent = 'Pauses After Trial';
+          tag.className = 'tag days';
         }
         top.append(avatar, who, tag);
         card.append(top);
@@ -292,6 +339,65 @@
             : `Added ${name}. Invite sent to ${email}.`, 'ok');
       } catch (err) {
         showMessage(addMessage, err.message);
+      }
+    });
+
+    // Choose Who Stays: the active employees as switches, at most 2 on; Save keeps them, the rest are paused on Basic.
+    // The owner can change it any time; turning someone off or getting Pro un-pauses people too.
+    const staysDialog = document.getElementById('staysDialog');
+    const staysList = document.getElementById('staysList');
+    const staysCount = document.getElementById('staysCount');
+    const staysMessage = document.getElementById('staysMessage');
+    const staysSave = document.getElementById('staysSave');
+    function staysPicked() {
+      return [...staysList.querySelectorAll('input')].filter((i) => i.checked).map((i) => i.value);
+    }
+    function staysUpdate() {
+      const n = staysPicked().length;
+      staysList.querySelectorAll('input').forEach((i) => { i.disabled = !i.checked && n >= BASIC_EMPLOYEES; });
+      staysCount.textContent = `${n} of ${BASIC_EMPLOYEES} chosen`;
+    }
+    document.getElementById('staysOpen').addEventListener('click', () => {
+      staysList.innerHTML = '';
+      staysMessage.className = 'message';
+      staysMessage.textContent = '';
+      for (const user of activeEmployees(lastUsers)) {
+        const row = document.createElement('label');
+        row.className = 'perm-row';
+        const text = document.createElement('span');
+        text.className = 'grow';
+        const name = document.createElement('strong');
+        name.textContent = user.username;
+        text.append(name);
+        if (user.email) {
+          const email = document.createElement('span');
+          email.className = 'slot-detail';
+          email.textContent = user.email;
+          text.append(email);
+        }
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.className = 'toggle';
+        input.value = user.username;
+        input.checked = user.staysOnBasic === true;
+        input.setAttribute('aria-label', `${user.username} stays`);
+        input.addEventListener('change', staysUpdate);
+        row.append(text, input);
+        staysList.append(row);
+      }
+      staysUpdate();
+      staysDialog.classList.remove('hidden');
+    });
+    document.getElementById('staysCancel').addEventListener('click', () => staysDialog.classList.add('hidden'));
+    staysSave.addEventListener('click', async () => {
+      const usernames = staysPicked();
+      try {
+        const users = await whileBusy(staysSave, 'Saving…', () => api('chooseWhoStays', { usernames }));
+        render(users);
+        staysDialog.classList.add('hidden');
+        showMessage(listMessage, 'Saved.', 'ok');
+      } catch (err) {
+        showMessage(staysMessage, err.message);
       }
     });
 

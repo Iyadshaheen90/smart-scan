@@ -225,6 +225,15 @@ function planBanner(sub, owner) {
   }
   if (!owner) return null;
   if (sub.status === 'billing_issue') return { text: 'Payment problem. Update your payment.', action: 'Fix', href: 'subscription.html', kind: 'amber' };
+  // Choose Who Stays (owner 2026-12-08): employees beyond Basic's 2 are paused; in a Basic trial, ask 3 days before.
+  if (sub.employeesOver > 0 && sub.access === 'basic') {
+    const n = sub.employeesOver;
+    return { text: `${n} ${n === 1 ? 'employee is' : 'employees are'} paused. Basic covers 2.`, action: 'Choose', href: 'users.html', kind: 'amber' };
+  }
+  if (sub.employeesOver > 0 && sub.status === 'trialing' && sub.plan === 'basic' && sub.trialEndsOn
+    && Math.round((new Date(`${sub.trialEndsOn}T12:00:00`) - new Date()) / 86400000) <= 3) {
+    return { text: 'Basic covers 2 employees. Choose who stays.', action: 'Choose', href: 'users.html', kind: 'amber' };
+  }
   // A cancelled trial: say so every day until it ends, as for a cancelled paid plan.
   if (sub.status === 'trialing' && !sub.willRenew && sub.trialEndsOn) {
     return { text: `Free trial ends ${planDay(sub.trialEndsOn)}.`, action: 'Plans', href: 'plans.html', kind: 'amber' };

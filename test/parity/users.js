@@ -6,8 +6,8 @@ const assert = require('assert/strict');
 const { parity } = require('./harness');
 
 // The database also says each person's email and whether they've signed in yet; the sheets have neither, and their
-// created dates come from different places.
-const sameFields = (r) => (r.ok ? { ...r, data: r.data.map(({ createdDate, email, signedIn, ...u }) => u) } : r);
+// created dates come from different places. paused / staysOnBasic (Choose Who Stays, migration 0041) are database only.
+const sameFields = (r) => (r.ok ? { ...r, data: r.data.map(({ createdDate, email, signedIn, paused, staysOnBasic, ...u }) => u) } : r);
 
 (async () => {
   const p = await parity({ today: '2026-10-26' });

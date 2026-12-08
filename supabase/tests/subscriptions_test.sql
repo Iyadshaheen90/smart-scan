@@ -1,7 +1,7 @@
 -- Subscriptions, step 1 (migration 20261120000033): store_access for every row shape and its 48-hour margins; comp =
 -- Pro; Basic: no Settling numbers, no Theft Report, one shift close a day, 2 employees (adding and turning back on);
 -- Pro: no shift close limit, 10 employees; read-only refuses saves (owner's and employee's words) but still allows
--- reads, Manage Employees and Store Settings; a paused employee can't get in; `subscription` in my_stores / me /
+-- reads, Manage Employees and Store Settings; `subscription` in my_stores / me /
 -- close_status / owner_home (canBuy for the owner only); a store set up by an owner starts with none, other new stores
 -- comp. Everything is rolled back at the end.
 -- Run: node test/db/run.js subscriptions
@@ -178,20 +178,8 @@ begin
   end;
 end $$;
 
--- ---- A paused employee can't get in ----
-reset role;
-update app.store_members set paused = true where username = 'ben';
+-- A paused employee: choose_who_stays_test.sql (migration 0041 works it out from the plan).
 set local role authenticated;
-set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000000f3", "role": "authenticated"}';
-do $$
-declare h text; msg text;
-begin
-  begin
-    perform public.me('00000000-0000-4000-8000-00000000000f'); assert false, 'a paused employee got in';
-  exception when sqlstate 'P0001' then get stacked diagnostics h = pg_exception_hint, msg = message_text;
-    assert h = 'unauthorized' and msg = 'Your store''s plan covers 2 employees. Ask the owner.', h || ' ' || msg;
-  end;
-end $$;
 
 -- ---- New stores: set up by an owner = none (read-only); made any other way = comp ----
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000000f5", "role": "authenticated"}';
@@ -215,5 +203,5 @@ begin
   assert (select status from app.store_subscriptions where store_id = '00000000-0000-4000-8000-0000000000ee') = 'comp', 'made after create_store: comp';
 end $$;
 
-select 'subscriptions step 1: access + margins, comp, Basic limits, Pro limits, read-only, paused, first answers, new stores' as result;
+select 'subscriptions step 1: access + margins, comp, Basic limits, Pro limits, read-only, first answers, new stores' as result;
 rollback;

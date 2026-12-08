@@ -52,6 +52,7 @@ node test/browser/plans-pages.js         # subscriptions step 2 (faked database)
 node test/billing-state.js                # billing function: RevenueCat's v2 subscriptions → the store's row (real sandbox sample: trial, cancel, paid, billing problem, 48 h margin, expired, source)
 # supabase/tests/billing_test.sql (node test/db/run.js billing): billing_check owner only, trial once per retailer number (no number, held 30 min, claimed, outlives the store), comp untouched by RevenueCat, none → expired after a plan, billing problem time kept, messages once, private tables
 # supabase/tests/billing_recheck_test.sql (node test/db/run.js billing_recheck): nightly re-check due list (trial, ended, billing problem, renewing within 3 days; never later / expired / comp / none), wrong or no key refused, service only, the job queues one request with the key (rolled back, nothing sent)
+# supabase/tests/choose_who_stays_test.sql (node test/db/run.js choose_who_stays): Basic pauses beyond 2 (picks first, then longest), Pro / comp / trial / read-only pause nobody, paused refused, owner only, ≤ 2 active, off un-pauses, on still counts, employeesOver
 node test/browser/sign-in-username.js     # Sign In page (faked database): one box, Store ID box, remembered store + Change, email path, wrong / locked, Forgot
 node test/browser/phone-switch.js         # one phone on the database before the cutover: More Try the Database / Use Sheets Again, Database chip, Sign In way back, pending close refused, cutover forgets it, invite link in a Sheets browser
 node test/browser/rollback.js            # cutover rollback: a phone signed in on the database, pages back on BACKEND 'sheets' → every page to the Sheets Sign In, no database token / call, Sheets sign-in lands on Home
@@ -81,6 +82,7 @@ node test/browser/splash.js               # launch screen: letter order + cursor
 node test/browser/disclaimer.js           # third-party disclaimer: Sign In small print, More → About (owner + employee), no state lottery name in src pages
 node test/browser/auth-look.js           # Sign In look, eye on password fields (not a submit), password checklist ticks, Change My Password back to More and saves
 node test/browser/more.js                # More tab: profile card, Store/Support/Account groups per role, dividers, version, long names fit
+node test/browser/choose-who-stays.js    # Choose Who Stays (faked db): Manage Employees banner, Paused / Pauses After Trial tags, pop-up (2 max, error, save, cancel), Pro / 2 on nothing, Home banner
 node test/browser/help.js                # Help & FAQ: faq.js data (3 languages, who, permissions covered, go pages, no $ for employees, data-help sections), owner/employee views, search, languages + RTL, ? buttons + back pill
 node test/browser/permissions.js          # employee permissions: Manage employees switches, employee home links, slots/slot page/back stock per permission, no $
 

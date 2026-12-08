@@ -190,8 +190,17 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   days or passed; each is synced (4 at a time; one failure doesn't stop the rest) → `{ checked, failed }`. The
   address is Vault `billing_function_url`, set once per project with `node scripts/billing-recheck-url.js` (`--prod`
   at launch); without it the job does nothing. Answers: `select * from net._http_response` (kept ~6 h). Both
-  functions are in db-audit's allowed list. Not built yet: Choose Who Stays /
-  pausing on a downgrade, refund = at once (v2 has no refund field: a refund gets the 48 h margin for now), the
+  functions are in db-audit's allowed list. **Choose Who Stays (migration 0041, dev 2026-12-08; owner: the choice
+  lives in Manage Employees):** paused is worked out live, never saved: `app.is_paused(store, user)` = access basic and
+  the employee is beyond 2 in `app.basic_order(store)` (active employees by `store_members.stays` desc, then `seq`:
+  the owner's picks, then the longest on the store). Pro / comp / trial / read-only pause nobody, so a downgrade or a
+  Basic trial ending pauses at that moment and Pro un-pauses at once. The step-1 column `paused` is dropped.
+  `enter_store` refuses a paused employee once the store is entered ("Your store's plan covers 2 employees. Ask the
+  owner."). `employees_on` counts every active employee (paused too), so turning one on / inviting on Basic with 2+ on
+  is `needs_pro`. `choose_who_stays { usernames }` (owner, lock_store_any, ≤ 2 active employees: `too_many` /
+  `not_found` / `bad_request`; [] = back to the longest) answers users_json. users_json adds `paused`,
+  `staysOnBasic`; subscription_json adds `employeesOver` (owner of the entered store; Basic or a Basic trial; else 0).
+  Not built yet: refund = at once (v2 has no refund field: a refund gets the 48 h margin for now), the
   production price ids (PRICES.production in index.ts), prod.
   Dashboards (sandbox, owner set up 2026-12-05): Stripe webhook destination "RevenueCat (sandbox)" with the 6 events
   (checkout.session.completed, customer.subscription.created/updated/deleted, invoice.updated, charge.refunded) →
