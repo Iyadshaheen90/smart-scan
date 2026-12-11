@@ -185,7 +185,12 @@ Frontend (`src/`, plain HTML + JS, no build):
   when the report is shared, copied or printed (once per report). Part 2 kinds (timed): day_not_closed (reminder →
   close.html, missed → close.html?yesterday=1), ready_to_restock, running_low, settling, weekly_summary. Lines wrap, never
   cut off. Store Settings → Business Hours (`#hoursList`, a pop-up per day, Same for Every Day; saves right away with
-  `saveStoreHours`). Test: test/browser/notifications.js.
+  `saveStoreHours`). **Swipe left** on a row (owner 2026-12-11; `swipeable`, pointer events, `touch-action: pan-y`):
+  Mark Unread (`markNotificationsUnread`; Mark Read on an unread one) in green `--accent` and Delete
+  (`deleteNotifications`) in red `--danger-solid`; one row open at a time, a tap elsewhere only closes it, the change
+  shows at once and is put back on a refusal. **Select** beside the first day's label (like Shift Closure): round marks,
+  the glass `#selectBar` in the tab bar's place (Cancel · N Selected · Delete, confirm), Select All / Deselect All
+  over what the filter shows. Deleting is for that person only. Test: test/browser/notifications.js.
 - `restock.html` Ready to Restock (Pro; database only; owner + Load packs; owner 2026-11-16): `restockList` rows
   (`[data-slot="b-s"]`) = empty slots whose last game has packs in the back, with the oldest (`oldestPackWords` in
   api.js) and "N in Back"; a row opens `activate.html?from=restock`. Shown from Home `#restockCard` and Slots

@@ -48,9 +48,11 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
   let unread = 3;
   let settings = null;
   let storeHours = null;
+  let failDelete = false;
+  const dialogs = [];
   const calls = [];
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
-  const app = await openApp({ signedIn: false, configJs: CONFIG,
+  const app = await openApp({ signedIn: false, configJs: CONFIG, onDialog: (d) => { dialogs.push(d.message()); d.accept(); },
     handle: () => { throw new Error('the Apps Script backend was called'); },
     intercept: async (req) => {
       if (!req.url().startsWith(DB)) return false;
@@ -64,6 +66,13 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
       else if (fn === 'list_notifications') await send(200, { items, unread: items.filter((n) => n.unread).length });
       else if (fn === 'mark_notifications_read') {
         items.forEach((n) => { if (body.req.all || body.req.ids.includes(n.id)) n.unread = false; });
+        await send(200, { unread: items.filter((n) => n.unread).length });
+      } else if (fn === 'mark_notifications_unread') {
+        items.forEach((n) => { if (body.req.ids.includes(n.id)) n.unread = true; });
+        await send(200, { unread: items.filter((n) => n.unread).length });
+      } else if (fn === 'delete_notifications') {
+        if (failDelete) { await send(400, { code: 'P0001', hint: 'bad_request', message: 'Pick a notification first.' }); return true; }
+        items = items.filter((n) => !body.req.ids.includes(n.id));
         await send(200, { unread: items.filter((n) => n.unread).length });
       } else if (fn === 'notification_settings') await send(200, settings);
       else if (fn === 'save_notification_settings') { settings = { ...settings, ...body.req }; await send(200, settings); }
@@ -143,6 +152,104 @@ const shown = (page, sel) => page.$eval(sel, (e) => !e.closest('.hidden') && e.g
     await Promise.all([page.waitForNavigation(), page.click('.notif-row[data-id="4"]')]);
     assert.deepEqual(calls.find((c) => c.fn === 'mark_notifications_read').req, { ids: [4] });
     assert.match(page.url(), /shifts\.html$/);
+
+    // ---- Swipe left: Mark Unread / Mark Read (green) and Delete (red) ----
+    items = OWNER_ITEMS();
+    await as('owner', 'notifications.html');
+    const swipe = async (id, by) => {
+      const r = await page.$eval(`.notif-row[data-id="${id}"]`, (e) => e.getBoundingClientRect().toJSON());
+      const y = r.top + r.height / 2;
+      await page.mouse.move(r.right - 30, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 8; i += 1) await page.mouse.move(r.right - 30 - (by * i) / 8, y + 1);
+      await page.mouse.up();
+      await sleep(350);
+    };
+    await swipe(3, 40);
+    assert.equal(await page.$eval('.notif-swipe[data-id="3"]', (e) => e.classList.contains('open')), false, 'a short swipe springs back');
+    await swipe(3, 150);
+    assert.equal(await page.$eval('.notif-swipe[data-id="3"]', (e) => e.classList.contains('open')), true, 'past halfway it stays open');
+    assert.equal(await text(page, '.notif-swipe[data-id="3"] .notif-act.read'), 'Mark Unread');
+    assert.equal(await text(page, '.notif-swipe[data-id="3"] .notif-act.delete'), 'Delete');
+    const colors = await page.$eval('.notif-swipe[data-id="3"]', (w) => ['.notif-act.read', '.notif-act.delete', '.notif-dot']
+      .map((sel) => getComputedStyle(document.querySelector(sel))[sel === '.notif-dot' ? 'backgroundColor' : 'backgroundColor']));
+    assert.equal(colors[0], 'rgb(47, 158, 103)', 'Mark Unread in the app green');
+    assert.equal(colors[1], 'rgb(198, 40, 40)', 'Delete in red');
+    assert.equal(page.url().endsWith('notifications.html'), true, 'a swipe never opens the page');
+    await shot('swipe');
+    // Tapping the open row only closes it.
+    await page.click('.notif-row[data-id="3"]');
+    await sleep(350);
+    assert.equal(await page.$('.notif-swipe.open'), null, 'closed');
+    assert.equal(page.url().endsWith('notifications.html'), true);
+    // Mark Unread.
+    await swipe(3, 150);
+    calls.length = 0;
+    await page.click('.notif-swipe[data-id="3"] .notif-act.read');
+    await sleep(300);
+    assert.deepEqual(calls.find((c) => c.fn === 'mark_notifications_unread').req, { ids: [3] });
+    assert.equal(await page.$eval('.notif-row[data-id="3"]', (e) => e.classList.contains('unread')), true);
+    assert.equal(await text(page, '#unreadCount'), '3');
+    // On an unread one it says Mark Read.
+    await swipe(3, 150);
+    assert.equal(await text(page, '.notif-swipe[data-id="3"] .notif-act.read'), 'Mark Read');
+    await page.click('.notif-swipe[data-id="3"] .notif-act.read');
+    await sleep(300);
+    assert.deepEqual(calls.filter((c) => c.fn === 'mark_notifications_read').pop().req, { ids: [3] });
+    assert.equal(await text(page, '#unreadCount'), '2');
+    // Delete one.
+    await swipe(4, 150);
+    calls.length = 0;
+    await page.click('.notif-swipe[data-id="4"] .notif-act.delete');
+    await sleep(500);
+    assert.deepEqual(calls.find((c) => c.fn === 'delete_notifications').req, { ids: [4] });
+    assert.equal(await page.$('.notif-row[data-id="4"]'), null, 'gone');
+    assert.equal(await page.$$eval('.notif-row', (els) => els.length), 3);
+    // The server says no: it comes back, with the message.
+    failDelete = true;
+    await swipe(5, 150);
+    await page.click('.notif-swipe[data-id="5"] .notif-act.delete');
+    await sleep(500);
+    assert.notEqual(await page.$('.notif-row[data-id="5"]'), null, 'back after a refusal');
+    assert.equal(await text(page, '#message'), 'Pick a notification first.');
+    failDelete = false;
+
+    // ---- Select: several at once ----
+    items = OWNER_ITEMS();
+    await as('owner', 'notifications.html');
+    assert.equal(await text(page, '#selectToggle'), 'Select');
+    await page.click('#selectToggle');
+    assert.equal(await shown(page, '#selectBar'), true);
+    assert.equal(await shown(page, '.tabbar'), false, 'the bar takes the tab bar\'s place');
+    assert.equal(await text(page, '#selectCount'), 'Select Notifications');
+    assert.equal(await page.$eval('#selectDelete', (b) => b.disabled), true);
+    await page.click('.notif-row[data-id="5"]');
+    await page.click('.notif-row[data-id="2"]');
+    assert.equal(await text(page, '#selectCount'), '2 Selected');
+    assert.equal(page.url().endsWith('notifications.html'), true, 'a tap picks, never opens');
+    await shot('select');
+    await page.click('#selectToggle');
+    assert.equal(await text(page, '#selectCount'), '4 Selected', 'Select All');
+    assert.equal(await text(page, '#selectToggle'), 'Deselect All');
+    await page.click('#selectToggle');
+    assert.equal(await text(page, '#selectCount'), 'Select Notifications');
+    await page.click('.notif-row[data-id="5"]');
+    await page.click('.notif-row[data-id="3"]');
+    calls.length = 0;
+    dialogs.length = 0;
+    await page.click('#selectDelete');
+    await sleep(400);
+    assert.deepEqual(dialogs, ['Delete 2 notifications?']);
+    assert.deepEqual(calls.find((c) => c.fn === 'delete_notifications').req, { ids: [5, 3] });
+    assert.deepEqual(await page.$$eval('.notif-row', (els) => els.map((e) => e.dataset.id)), ['4', '2']);
+    assert.equal(await shown(page, '#selectBar'), false, 'back to the tab bar');
+    assert.equal(await shown(page, '.tabbar'), true);
+    // Cancel leaves everything.
+    await page.click('#selectToggle');
+    await page.click('.notif-row[data-id="4"]');
+    await page.click('#selectCancel');
+    assert.equal(await shown(page, '#selectBar'), false);
+    assert.equal(await page.$$eval('.notif-row', (els) => els.length), 2);
 
     // Empty.
     items = [];

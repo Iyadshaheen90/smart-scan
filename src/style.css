@@ -1177,6 +1177,34 @@ button.plan-banner-action { width: auto; margin: 0; border: 0; font-size: inheri
 .notif-row.unread .row-title { font-weight: 700; color: var(--text); }
 .notif-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; font-size: 12px; color: var(--muted); }
 .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-bright); }
+/* Swipe left on a notification (owner 2026-12-11): the row slides over Mark Unread (green, like the unread dot) and
+   Delete (red). Select mode: the round mark from Shift Closure and the same bar in the tab bar's place. */
+.notif-swipe { position: relative; overflow: hidden; }
+.notif-swipe .notif-row { position: relative; z-index: 1; background: var(--card); touch-action: pan-y;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.notif-swipe .notif-row:active { background: var(--card-2); }
+.notif-swipe.open .notif-row { transform: translateX(-168px); }
+.notif-swipe.dragging .notif-row { transition: none; }
+.notif-actions { position: absolute; top: 0; right: 0; bottom: 0; display: flex; width: 168px; visibility: hidden;
+  transition: visibility 0s 0.25s; }
+.notif-swipe.open .notif-actions, .notif-swipe.dragging .notif-actions { visibility: visible; transition: none; }
+.notif-act { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  width: auto; min-height: 0; margin: 0; padding: 0 6px; border: 0; border-radius: 0; font-size: 12px; font-weight: 700; }
+.notif-act.read { background: var(--accent); color: var(--accent-text); }
+.notif-act.delete { background: var(--danger-solid); color: #fff; }
+.notif-act-icon { display: inline-flex; }
+.notif-act-icon svg { width: 20px; height: 20px; }
+.notif-swipe.removing { transition: height 0.22s ease, opacity 0.22s ease; opacity: 0; }
+.group > .notif-swipe ~ .notif-swipe .row-text { border-top: 1px solid var(--border); }
+.group-label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px 4px; }
+.group-label-row .group-label { margin: 0; }
+.notif-row .select-mark { margin-right: -4px; }
+body.selecting .notif-row { -webkit-user-select: none; user-select: none; }
+body.selecting .notif-mark { visibility: hidden; }
+.notif-swipe.selected .notif-row { background: var(--card-2); }
+.notif-swipe.selected .select-mark { background: var(--accent); border-color: var(--accent); }
+.notif-swipe.selected .select-mark svg { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .notif-swipe .notif-row, .notif-swipe.removing { transition: none; } }
 .notif-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 72px 0 40px; }
 .notif-empty-icon { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 24px;
   background: var(--accent-soft); color: var(--accent-bright); }

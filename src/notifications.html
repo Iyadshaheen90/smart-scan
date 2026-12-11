@@ -17,7 +17,9 @@
   <!-- Notification center (database only; owner 2026-11-16, screens approved 2026-11-20, part 1 built 2026-12-02):
        what happened in the store, newest first, grouped Today / Yesterday / Earlier. Each person sees only what their
        access allows (employees never see dollars: the server takes them out). Tapping one marks it read and opens its
-       page. The words are made here from each notification's numbers (listNotifications). -->
+       page. The words are made here from each notification's numbers (listNotifications).
+       Swipe left on one (owner 2026-12-11): Mark Unread (or Mark Read) and Delete. Select (beside the first day) picks
+       several to delete at once. Deleting is for this person only (migration 0043). -->
   <header class="app-header" data-title="Notifications" data-back="index.html" data-back-label="Home"
     data-gear="notification-settings.html" data-gear-label="Notification Settings"></header>
   <div id="notOnDatabase" class="card hidden">Notifications come with the database.</div>
@@ -39,6 +41,12 @@
   </div>
 
   <nav class="tabbar" data-active="home"></nav>
+  <!-- While choosing several to delete, this takes the tab bar's place (same as Shift Closure). -->
+  <div id="selectBar" class="select-bar hidden">
+    <button type="button" class="small" id="selectCancel">Cancel</button>
+    <span class="select-count" id="selectCount"></span>
+    <button type="button" class="small danger" id="selectDelete">Delete</button>
+  </div>
 
   <script src="config.js"></script>
   <script src="api.js"></script>
@@ -49,6 +57,12 @@
     const $ = (id) => document.getElementById(id);
     let items = [];
     let filter = 'all';
+    let selecting = false;       // choosing several to delete
+    const chosen = new Set();    // their ids
+    let shownIds = [];           // what the list shows now (Select All picks these)
+    let openSwipe = null;        // the row swiped open, showing its two buttons
+    let skipClick = false;       // a tap that only closed a swiped row, or the end of a swipe
+    const SWIPE = 168;           // how far a row slides: the width of its two buttons
 
     function el(tag, className, text) {
       const node = document.createElement(tag);
@@ -122,10 +136,14 @@
 
     function row(n) {
       const k = KINDS[n.kind](n.data || {}, n);
+      const wrap = el('div', 'notif-swipe');
+      wrap.dataset.id = n.id;
       const button = el('button', `group-row notif-row${n.unread ? ' unread' : ''}`);
       button.type = 'button';
       button.dataset.id = n.id;
       button.dataset.kind = n.kind;
+      const mark = el('span', 'select-mark');
+      mark.dataset.icon = 'check';
       const icon = el('span', `row-icon${k.tone ? ` ${k.tone}` : ''}`);
       icon.dataset.icon = k.icon;
       const text = el('span', 'row-text');
@@ -134,36 +152,222 @@
       const side = el('span', 'notif-side', n.date === storeToday() || n.date === yesterdayOf(storeToday()) ? n.time : dayWords(n.date));
       if (n.unread) side.append(el('span', 'notif-dot'));
       text.append(main, side);
-      button.append(icon, text);
-      button.addEventListener('click', () => open(n, k.href));
-      return button;
+      button.append(mark, icon, text);
+
+      // Behind the row, shown by a swipe left: Mark Unread (Mark Read on an unread one) in green, Delete in red.
+      const actions = el('div', 'notif-actions');
+      const read = actionButton('read', n.unread ? 'check' : 'bell', n.unread ? 'Mark Read' : 'Mark Unread');
+      const del = actionButton('delete', 'trash', 'Delete');
+      read.addEventListener('click', () => toggleRead(n));
+      del.addEventListener('click', () => deleteOne(n, wrap));
+      actions.append(read, del);
+
+      button.addEventListener('click', () => {
+        if (skipClick) { skipClick = false; return; }
+        if (selecting) return pick(n.id);
+        if (openSwipe) return setOpen(openSwipe, false);
+        open(n, k.href);
+      });
+      swipeable(wrap, button);
+      wrap.append(actions, button);
+      return wrap;
+    }
+
+    function actionButton(kind, iconName, label) {
+      const b = el('button', `notif-act ${kind}`);
+      b.type = 'button';
+      b.tabIndex = -1;
+      const i = el('span', 'notif-act-icon');
+      i.dataset.icon = iconName;
+      b.append(i, el('span', null, label));
+      return b;
+    }
+
+    // Opens or closes a row's two buttons; only one row is open at a time.
+    function setOpen(wrap, on) {
+      if (on && openSwipe && openSwipe !== wrap) setOpen(openSwipe, false);
+      wrap.classList.toggle('open', on);
+      wrap.querySelectorAll('.notif-act').forEach((b) => { b.tabIndex = on ? 0 : -1; });
+      openSwipe = on ? wrap : (openSwipe === wrap ? null : openSwipe);
+    }
+
+    // Swipe left follows the finger; let go past halfway and it stays open. Up and down still scroll the page.
+    function swipeable(wrap, button) {
+      let startX = 0; let startY = 0; let from = 0; let x = 0; let tracking = false; let dragging = false;
+      button.addEventListener('pointerdown', (e) => {
+        if (selecting || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        startX = e.clientX; startY = e.clientY; x = from = wrap.classList.contains('open') ? -SWIPE : 0;
+        tracking = true; dragging = false;
+      });
+      button.addEventListener('pointermove', (e) => {
+        if (!tracking) return;
+        const dx = e.clientX - startX; const dy = e.clientY - startY;
+        if (!dragging) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { tracking = false; return; }
+          if (Math.abs(dx) < 8) return;
+          dragging = true;
+          if (openSwipe && openSwipe !== wrap) setOpen(openSwipe, false);
+          button.setPointerCapture(e.pointerId);
+          wrap.classList.add('dragging');
+        }
+        x = Math.min(0, Math.max(-SWIPE - 24, from + dx));
+        button.style.transform = `translateX(${x}px)`;
+      });
+      const end = () => {
+        if (!tracking) return;
+        tracking = false;
+        if (!dragging) return;
+        wrap.classList.remove('dragging');
+        button.style.transform = '';
+        setOpen(wrap, x < -SWIPE / 2);
+        skipClick = true;
+        setTimeout(() => { skipClick = false; }, 350);
+      };
+      button.addEventListener('pointerup', end);
+      button.addEventListener('pointercancel', end);
+    }
+
+    // A tap anywhere else closes an open row (and does nothing more on a row).
+    document.addEventListener('pointerdown', (e) => {
+      if (openSwipe && !openSwipe.contains(e.target)) {
+        setOpen(openSwipe, false);
+        if (e.target.closest('.notif-row')) { skipClick = true; setTimeout(() => { skipClick = false; }, 600); }
+      }
+    }, true);
+
+    // Read ↔ unread for this person; shows at once, put back if the server says no.
+    async function toggleRead(n) {
+      const was = n.unread;
+      n.unread = !was;
+      openSwipe = null;
+      draw();
+      try {
+        await api(was ? 'markNotificationsRead' : 'markNotificationsUnread', { ids: [n.id] });
+      } catch (err) {
+        n.unread = was;
+        draw();
+        showMessage($('message'), err.message);
+      }
+    }
+
+    // Gone for this person only; the row folds away, and comes back if the server says no.
+    async function deleteOne(n, wrap) {
+      const at = items.indexOf(n);
+      wrap.style.height = `${wrap.offsetHeight}px`;
+      wrap.classList.add('removing');
+      requestAnimationFrame(() => { wrap.style.height = '0px'; });
+      const gone = new Promise((done) => setTimeout(done, 220));
+      openSwipe = null;
+      try {
+        await api('deleteNotifications', { ids: [n.id] });
+        await gone;
+        items = items.filter((x) => x !== n);
+        draw();
+      } catch (err) {
+        await gone;
+        if (!items.includes(n)) items.splice(at, 0, n);
+        draw();
+        showMessage($('message'), err.message);
+      }
     }
 
     function draw() {
       const unread = items.filter((n) => n.unread).length;
       $('unreadCount').textContent = unread;
       $('unreadCount').classList.toggle('hidden', !unread);
-      $('markAll').disabled = !unread;
+      $('markAll').disabled = !unread || selecting;
       document.querySelectorAll('.notif-filter').forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
       noteUnread(unread);
       const today = storeToday();
       const yesterday = yesterdayOf(today);
       const shown = items.filter((n) => KINDS[n.kind] && (filter === 'all' || n.unread));
+      shownIds = shown.map((n) => n.id);
+      openSwipe = null;
       const groups = [['Today', (n) => n.date === today], ['Yesterday', (n) => n.date === yesterday],
         ['Earlier', (n) => n.date !== today && n.date !== yesterday]];
+      let first = true;
       $('list').replaceChildren(...groups.map(([label, test]) => {
         const these = shown.filter(test);
         if (!these.length) return null;
         const block = el('div', 'group-block');
         const group = el('div', 'group');
         group.append(...these.map(row));
-        block.append(el('div', 'group-label', label), group);
+        // The first day's label also holds Select; with one notification there is nothing to choose between.
+        let head = el('div', 'group-label', label);
+        if (first && shown.length > 1) {
+          const toggle = el('button', 'small text-action');
+          toggle.type = 'button';
+          toggle.id = 'selectToggle';
+          toggle.addEventListener('click', selectToggle);
+          const labelRow = el('div', 'group-label-row');
+          labelRow.append(head, toggle);
+          head = labelRow;
+        }
+        first = false;
+        block.append(head, group);
         return block;
       }).filter(Boolean));
       fillIcons($('list'));
+      setSelecting(selecting && shown.length > 1);
       $('empty').classList.toggle('hidden', shown.length > 0);
       $('emptyText').textContent = filter === 'unread' && items.length ? 'No unread notifications.' : 'New notifications show here.';
     }
+
+    // ---------- Select: several to delete at once ----------
+
+    function setSelecting(on) {
+      selecting = on;
+      if (!on) chosen.clear();
+      for (const id of [...chosen]) if (!shownIds.includes(id)) chosen.delete(id);
+      if (on && openSwipe) setOpen(openSwipe, false);
+      document.body.classList.toggle('selecting', on);
+      $('selectBar').classList.toggle('hidden', !on);
+      $('markAll').disabled = selecting || !items.some((n) => n.unread);
+      showChoice();
+    }
+
+    // The marks, the count, Delete, and Select / Select All / Deselect All.
+    function showChoice() {
+      document.querySelectorAll('.notif-swipe').forEach((wrap) => {
+        const on = chosen.has(Number(wrap.dataset.id));
+        wrap.classList.toggle('selected', selecting && on);
+        const button = wrap.querySelector('.notif-row');
+        if (selecting) button.setAttribute('aria-pressed', String(on)); else button.removeAttribute('aria-pressed');
+      });
+      const toggle = $('selectToggle');
+      if (toggle) toggle.textContent = !selecting ? 'Select' : chosen.size === shownIds.length ? 'Deselect All' : 'Select All';
+      $('selectCount').textContent = chosen.size ? `${chosen.size} Selected` : 'Select Notifications';
+      $('selectDelete').disabled = chosen.size === 0;
+    }
+
+    function pick(id) {
+      if (chosen.has(id)) chosen.delete(id); else chosen.add(id);
+      showChoice();
+    }
+
+    function selectToggle() {
+      if (!selecting) return setSelecting(true);
+      if (chosen.size === shownIds.length) chosen.clear(); else shownIds.forEach((id) => chosen.add(id));
+      showChoice();
+    }
+
+    async function deleteChosen() {
+      const ids = shownIds.filter((id) => chosen.has(id));
+      if (!ids.length) return;
+      if (!confirm(`Delete ${ids.length} notification${ids.length === 1 ? '' : 's'}?`)) return;
+      try {
+        await whileBusy($('selectDelete'), 'Deleting…', () => api('deleteNotifications', { ids }));
+        items = items.filter((n) => !ids.includes(n.id));
+        selecting = false;
+        chosen.clear();
+        draw();
+      } catch (err) {
+        showMessage($('message'), err.message);
+      }
+    }
+
+    $('selectCancel').addEventListener('click', () => setSelecting(false));
+    $('selectDelete').addEventListener('click', deleteChosen);
 
     // Read first, then its page (a failed mark doesn't stop the page from opening).
     async function open(n, href) {

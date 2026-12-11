@@ -826,9 +826,18 @@ const FAQ = [
         id: 'notif-read', who: 'everyone', backend: 'supabase',
         q: { en: 'How do I mark notifications as read?', es: '¿Cómo marco las notificaciones como leídas?', ar: 'كيف أجعل الإشعارات مقروءة؟' },
         a: {
-          en: 'Tapping one marks it read. Mark All as Read marks them all. Unread shows only the new ones; the number on the bell counts them.',
-          es: 'Al tocar una, queda leída. Mark All as Read las marca todas. Unread muestra solo las nuevas; el número en la campana las cuenta.',
-          ar: 'الضغط على إشعار يجعله مقروءاً. Mark All as Read يجعلها كلها مقروءة. Unread يعرض الجديدة فقط، والرقم على الجرس يعدّها.',
+          en: 'Tapping one marks it read. Mark All as Read marks them all. To make one new again, swipe it left and tap Mark Unread. Unread shows only the new ones; the number on the bell counts them.',
+          es: 'Al tocar una, queda leída. Mark All as Read las marca todas. Para que una vuelva a ser nueva, deslícela a la izquierda y toque Mark Unread. Unread muestra solo las nuevas; el número en la campana las cuenta.',
+          ar: 'الضغط على إشعار يجعله مقروءاً. Mark All as Read يجعلها كلها مقروءة. لجعل إشعار جديداً مرة أخرى، اسحبه لليسار واضغط Mark Unread. Unread يعرض الجديدة فقط، والرقم على الجرس يعدّها.',
+        },
+      },
+      {
+        id: 'notif-delete', who: 'everyone', backend: 'supabase', go: 'notifications.html',
+        q: { en: 'How do I delete notifications?', es: '¿Cómo borro notificaciones?', ar: 'كيف أحذف الإشعارات؟' },
+        a: {
+          en: 'One: swipe it left and tap Delete. Several: tap Select at the top of the list, tap each one (or Select All), then Delete.\nDeleting is for you only; others still see it. A deleted notification can\'t be brought back.',
+          es: 'Una: deslícela a la izquierda y toque Delete. Varias: toque Select arriba de la lista, toque cada una (o Select All) y luego Delete.\nBorrar es solo para usted; los demás la siguen viendo. Una notificación borrada no se puede recuperar.',
+          ar: 'إشعار واحد: اسحبه لليسار واضغط Delete. عدة إشعارات: اضغط Select أعلى القائمة، ثم اضغط كل واحد (أو Select All)، ثم Delete.\nالحذف لك وحدك؛ يبقى ظاهراً للآخرين. لا يمكن استرجاع إشعار محذوف.',
         },
       },
       {

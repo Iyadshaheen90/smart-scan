@@ -2,7 +2,8 @@
 -- scans. People: ownera (owner), rec (Receive shipments), sara (no permissions). Checked: who sees what, no dollars for
 -- employees, the doer has it read, one and all marked read, Close Not Sent to the owner and that person, the
 -- settings (switches per person, saving, refusals), Theft Report Sent needs the permission, Problem Report Updated
--- only to the sender, the history events, Employee Left, 60 days. Store B sees none of A's. Rolled back.
+-- only to the sender, the history events, Employee Left, 60 days, delete + mark unread (0043: per person). Store B
+-- sees none of A's. Rolled back.
 -- Run: node test/db/run.js notifications
 begin;
 
@@ -177,6 +178,55 @@ begin
     where x ->> 'kind' = 'employee_left'), 'older than 60 days';
 end $$;
 
+-- ---- Delete and Mark Unread (migration 0043): for that person only ----
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000000a1", "role": "authenticated"}';
+do $$
+declare s uuid := '00000000-0000-4000-8000-00000000000a'; r jsonb; target bigint; total int; h text;
+begin
+  perform public.mark_notifications_read(s, '{"all": true}');
+  r := public.list_notifications(s, '{}');
+  total := jsonb_array_length(r -> 'items');
+  -- Sara's Close Not Sent: she sees it too, so her list shows a delete is the owner's only.
+  select (x ->> 'id')::bigint into target from jsonb_array_elements(r -> 'items') x
+    where x ->> 'kind' = 'close_not_sent' and x -> 'data' ->> 'by' = 'Sara';
+  assert target is not null, r::text;
+  perform set_config('test.deleted', target::text, true);
+  r := public.mark_notifications_unread(s, jsonb_build_object('ids', jsonb_build_array(target)));
+  assert (r ->> 'unread')::int = 1, 'unread again ' || r::text;
+  assert exists (select 1 from jsonb_array_elements(public.list_notifications(s, '{}') -> 'items') x
+    where (x ->> 'id')::bigint = target and x -> 'unread' = 'true'::jsonb), 'shows unread';
+  r := public.delete_notifications(s, jsonb_build_object('ids', jsonb_build_array(target)));
+  assert (r ->> 'unread')::int = 0 and (public.notification_count(s, '{}') ->> 'unread')::int = 0, 'not counted ' || r::text;
+  r := public.list_notifications(s, '{}');
+  assert jsonb_array_length(r -> 'items') = total - 1
+    and not exists (select 1 from jsonb_array_elements(r -> 'items') x where (x ->> 'id')::bigint = target), 'gone ' || r::text;
+  -- Unread on a deleted one does nothing it can show; deleting again is fine.
+  perform public.mark_notifications_unread(s, jsonb_build_object('ids', jsonb_build_array(target)));
+  assert (public.notification_count(s, '{}') ->> 'unread')::int = 0, 'a deleted one is never counted';
+  perform public.delete_notifications(s, jsonb_build_object('ids', jsonb_build_array(target)));
+  begin perform public.delete_notifications(s, '{}'); raise exception 'x';
+  exception when others then get stacked diagnostics h = pg_exception_hint; assert h = 'bad_request', h; end;
+  begin perform public.mark_notifications_unread(s, '{"ids": []}'); raise exception 'x';
+  exception when others then get stacked diagnostics h = pg_exception_hint; assert h = 'bad_request', h; end;
+end $$;
+set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-0000000000a3", "role": "authenticated"}';
+do $$
+declare s uuid := '00000000-0000-4000-8000-00000000000a'; target bigint := current_setting('test.deleted')::bigint; r jsonb;
+begin
+  assert exists (select 1 from jsonb_array_elements(public.list_notifications(s, '{}') -> 'items') x
+    where (x ->> 'id')::bigint = target), 'still there for Sara';
+  -- Her own delete is hers alone too.
+  r := public.delete_notifications(s, jsonb_build_object('ids', jsonb_build_array(target)));
+  assert not exists (select 1 from jsonb_array_elements(public.list_notifications(s, '{}') -> 'items') x
+    where (x ->> 'id')::bigint = target), 'gone for Sara';
+end $$;
 reset role;
-select 'notifications: who sees what, no dollars for employees, read, settings, history, people, problem reports, 60 days' as result;
+do $$
+begin
+  assert (select count(*) from app.notification_hides where notification_id = current_setting('test.deleted')::bigint) = 2,
+    'one row per person';
+end $$;
+
+reset role;
+select 'notifications: who sees what, no dollars for employees, read, settings, history, people, problem reports, 60 days, delete + unread' as result;
 rollback;

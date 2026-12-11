@@ -171,6 +171,10 @@ the dev project. The CLI is `npx --yes supabase@2.122.0` (signed in via the owne
   (Pro) (`week:<monday>`). `app.notification_marks` keeps what was sent; the migration's quiet pass marks how things
   stood, so nothing old is announced. **Don't name a plpgsql variable `business_hours`** (set_store_settings already
   has one called `hours`: that's why the column isn't called hours). Test: timed_notifications_test.sql (test_now).
+- **Delete + Mark Unread (migration 0043, 2026-12-11):** `app.notification_hides` (per person, like reads; cascade
+  with the 60-day cleanup); `app.notification_visible` leaves a person's deleted ones out (list, bell count, Mark All).
+  `delete_notifications { ids }` and `mark_notifications_unread { ids }` (this person only; empty ids = bad_request),
+  both return { unread }. Test: notifications_test.sql.
 - **Subscriptions step 3-4 (2026-12-04; migrations 0038 billing + 0039 trial_claims policy, DEV ONLY; `billing` Edge
   Function deployed on dev with `--no-verify-jwt`; keys: `sh scripts/push-billing-secrets.sh` from
   `~/.smart-scan/billing.env`, dev only, BILLING_ENV=sandbox).** Stripe Billing via RevenueCat (our own Stripe Checkout;
