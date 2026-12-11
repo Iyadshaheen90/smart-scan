@@ -41,6 +41,8 @@ Apps Script + Google Sheets backend is locked as a read-only archive (`unlock` +
   Details: docs/supabase.md "Sign in by username".
 - **Notification center part 1 (migration 0036 + `notifications.html`, `notification-settings.html`, bell in nav.js):**
   database only. Part 2 (migration 0037): business hours in Store Settings + timed ones by a pg_cron job every 5 min.
+  Swipe left on a row: Mark Unread (green) / Delete (red); Select picks several to delete (migration 0043, sw v93).
+  Deleting is per person (`app.notification_hides`).
   Details: docs/supabase.md "Notification center", docs/code-map.md `notifications.html`.
 - **In-store demo** (owner 2026-11-20; build after Dec 1): `~/.claude/plans/smart-scan-demo-design.md`. Printable
   made-up barcodes: `node scripts/demo-cards.js` (PDF to the Desktop; every barcode read back first).
@@ -119,6 +121,9 @@ git push origin main                      # publishes the pages (GitHub Pages, ~
 Migrations that patch functions use `create or replace function pg_temp.patch` (`db push` runs all pending in one session).
 After any migration: `node scripts/db-audit.js` (dev; `--prod` for the live one) must print "Nothing out of place".
 Auto mode blocks `db push` (dev too): give the owner the command to run with `!`; dry-run (`--dry-run`) first for prod.
+Always pin the CLI: `npx --yes supabase@2.122.0 db push --linked --yes` (dev). A bare `npx supabase` pulls v3, which
+pushes to a local stack this Mac doesn't have. Prod: `. ~/.smart-scan/prod-db.env &&` … `db push --project-ref
+ulxiphcgningbjgrvdui -p "$SUPABASE_PROD_DB_PASSWORD"`.
 Dev (Free) is kept from pausing by `.github/workflows/dev-keep-awake.yml` (daily); this Mac's GitHub token can't push
 workflow files, so the owner edits them on github.com. Supabase: this folder stays linked to the **dev** project; every **prod** command names `--project-ref` (see
 docs/supabase.md), and prod changes need the owner's OK like any live deploy.
